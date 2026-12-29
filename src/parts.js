@@ -1,0 +1,31 @@
+// Values from the schematic; roles from how each part is wired in it.
+const cap = (v, role) => ['Capacitor', v, role]
+const INPUT = '5 V input filtering. C2 to C8 step down by decades from 10 µF to 10 pF.', VDD = 'Decoupling on the STM32 VDD pins.', VDDA = 'Decoupling on the STM32 analog supply, VDDA.', VREF = 'Decoupling on the STM32 ADC reference, VREF+.'
+export const PARTS = {
+  Board: ['Absolute encoder board', '38.1 x 38.1 mm, 1.6 mm, 4-layer', 'Signals on the outer layers, with ground and 3.3 V planes inside.'],
+  U1: ['Microcontroller', 'STM32G431CBT6, U1', 'Reads the encoder over SPI and drives the CAN transceiver from its CAN peripheral. LQFP-48.'],
+  IC1: ['Magnetic encoder', 'AS5047D, IC1', '14-bit absolute angle over SPI. Runs from 3.3 V and is centered on the board to line up with the joint axis.'],
+  U2: ['CAN transceiver', 'TCAN1044V, U2', '5 V supply with a separate 3.3 V VIO, so its logic side connects directly to the STM32. Standby is under MCU control.'],
+  I1: ['3.3 V LDO', 'LM1117-3.3, I1', 'Drops the 5 V input to 3.3 V for the MCU, the encoder and the transceiver logic. SOT-223.'],
+  Q1: ['Reverse polarity protection', 'CSD18543Q3A N-channel MOSFET, Q1', 'Low-side switch in the ground return that stays off if the input is reversed. R2 and R3 bias the gate.'],
+  R2: ['Gate divider, upper', '150 kΩ, R2', 'From 5 V to the gate of Q1. I chose the divider values.'],
+  R3: ['Gate divider, lower', '150 kΩ, R3', 'From the gate of Q1 to ground. I chose the divider values.'],
+  D1: ['TVS diode', 'SMBJ40CA, D1', 'Bidirectional transient suppressor across the 5 V input.'],
+  J1: ['Power input', 'Molex Micro-Fit+, 2-pin, J1', '5 V and ground return.'],
+  J2: ['Debug header', 'Samtec FTSH-107, 14-pin, 1.27 mm, J2', 'SWD, SWO, reset and UART for flashing and debugging.'],
+  J3: ['CAN connector', 'Molex Micro-Fit+, 3-pin, J3', 'CANH, CANL and ground. In parallel with J4 for daisy-chaining.'],
+  J4: ['CAN connector', 'Molex Micro-Fit+, 3-pin, J4', 'CANH, CANL and ground. In parallel with J3 for daisy-chaining.'],
+  D2: ['Power LED', 'D2', 'On whenever the 5 V rail is up.'], D3: ['Debug LED', 'D3', 'GPIO-controlled through Q2.'],
+  D4: ['CAN TX LED', 'D4', 'GPIO-controlled through Q3 to indicate transmit activity.'], D5: ['CAN RX LED', 'D5', 'GPIO-controlled through Q4 to indicate receive activity.'],
+  Q2: ['LED driver', 'T2N7002AK N-channel MOSFET, Q2', 'Low-side switch for the debug LED.'], Q3: ['LED driver', 'T2N7002AK N-channel MOSFET, Q3', 'Low-side switch for the CAN TX LED.'], Q4: ['LED driver', 'T2N7002AK N-channel MOSFET, Q4', 'Low-side switch for the CAN RX LED.'],
+  R1: ['BOOT0 strap', '0 Ω, R1', 'Ties BOOT0 to ground so the STM32 boots from main flash.'],
+  R4: ['LED series resistor', '1 kΩ, R4', 'Sets the power LED current.'], R5: ['LED series resistor', '1 kΩ, R5', 'Sets the debug LED current.'], R6: ['Gate pull-down', '1 kΩ, R6', 'Holds Q2 off until the GPIO is configured.'],
+  R8: ['LED series resistor', '100 Ω, R8', 'Sets the CAN TX LED current.'], R9: ['LED series resistor', '100 Ω, R9', 'Sets the CAN RX LED current.'],
+  R10: ['Gate pull-down', '80.6 Ω, R10', 'Holds Q3 off until the GPIO is configured.'], R11: ['Gate pull-down', '80.6 Ω, R11', 'Holds Q4 off until the GPIO is configured.'],
+  GND: ['Test point', 'GND', 'Ground reference for probing.'], '5V': ['Test point', '5V', '5 V input rail.'], '3V3': ['Test point', '3V3', '3.3 V LDO output.'],
+  C2: cap('10 µF, C2', INPUT), C3: cap('1 µF, C3', INPUT), C4: cap('100 nF, C4', INPUT), C5: cap('10 nF, C5', INPUT), C6: cap('1 nF, C6', INPUT), C7: cap('100 pF, C7', INPUT), C8: cap('10 pF, C8', INPUT),
+  C9: cap('10 µF, C9', 'LDO input capacitor.'), C10: cap('10 µF, C10', 'LDO output capacitor.'),
+  C11: cap('100 nF, C11', VDD), C12: cap('100 nF, C12', VDD), C13: cap('100 nF, C13', VDD), C14: cap('4.7 µF, C14', 'Bulk capacitance for the STM32 VDD supply.'),
+  C15: cap('100 nF, C15', 'Filters noise on NRST.'), C16: cap('10 nF, C16', VDDA), C17: cap('1 µF, C17', VDDA), C18: cap('100 nF, C18', VREF), C19: cap('1 µF, C19', VREF),
+  C20: cap('100 nF, C20', 'Decoupling on the CAN transceiver 5 V supply.'), C21: cap('100 nF, C21', 'Decoupling on the CAN transceiver VIO supply.'), C22: cap('100 nF, C22', 'Decoupling on the encoder supply.'),
+}

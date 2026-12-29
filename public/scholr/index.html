@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bcPysfjUbiE0lMPR/ltlDRVdbmuxzlGD84nlbI/1pbY='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://www.googleapis.com; object-src 'none'; base-uri 'none'" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scholr</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <script>
+      // Paint the last-used theme's background immediately — the bundle applies the
+      // full palette a moment later, but this stops the flash of the CSS defaults.
+      try {
+        var c = JSON.parse(localStorage.getItem('scholr-theme-cache') || '{}')
+        if (c.base) {
+          document.documentElement.style.setProperty('--notion-900', c.base)
+          document.documentElement.style.backgroundColor = c.base
+        }
+      } catch (e) {}
+    </script>
+    <script src="./seed.js"></script>
+    <script type="module" crossorigin src="./assets/index-CBgfwXVR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-zphbA8DI.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
