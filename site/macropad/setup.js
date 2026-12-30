@@ -1,6 +1,6 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createPad } from './model.js?v=34'
-import { sheets } from './sheets.js?v=34'
+import { createPad } from './model.js?v=35'
+import { sheets } from './sheets.js?v=35'
 export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const $=(s,r=root)=>r.querySelector(s),$$=(s,r=root)=>[...r.querySelectorAll(s)];
 const closeSheet=sheets($$('.sheet'),$('#big'));

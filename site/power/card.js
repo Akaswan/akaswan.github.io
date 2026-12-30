@@ -2,8 +2,8 @@
 import * as T from 'three'
 import { loadCard, studio } from '/card3d.js'
 import { PARTS } from './parts.js'
-import { blend, ease, GLIDE } from '/transitions/place.js?v=34'
-import { measure } from '/transitions/place.js?v=34'
+import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=35'
+import { measure } from '/transitions/place.js?v=35'
 
 const RAD = Math.PI / 180, LONG = 80.77, FOV = 22
 const VIEW = { tilt: -28, spin: 48 }
@@ -77,14 +77,15 @@ export async function createCard(canvas, { onPick, onTurn, entry, landed: here }
   resize(); await renderer.compileAsync(scene, camera)
   // Some drivers leave holes where parts should be in the first frames: draw behind the still picture until the big parts show, 8 seconds at most
   const gl = renderer.getContext(), px = new Uint8Array(4), at = new T.Vector3()
-  const solid = () => ['U1', 'L1', 'Q1', 'Q2', 'F1', 'F2'].every(n => {
+  let trust = false // skip the check
+  const solid = () => trust || ['U1', 'L1', 'Q1', 'Q2', 'F1', 'F2'].every(n => {
     model.localToWorld(parts.get(n).box.getCenter(at)).project(camera)
     gl.readPixels((at.x + 1) / 2 * gl.drawingBufferWidth, (at.y + 1) / 2 * gl.drawingBufferHeight, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[3] > 200
   })
   await new Promise(ok => { const t0 = performance.now(); let good = 0; const warm = () => {
     frame(performance.now()); good = solid() ? good + 1 : 0; const t = performance.now() - t0; (t > 600 && good > 20) || t > 8000 ? ok() : requestAnimationFrame(warm) }; warm() })
   for (let ms = 300; ms <= 6000; ms += 300) setTimeout(draw, ms)
-  checked = true
+  checked = true; trust = direct3d(gl)
   return { pick, home() { turned = false; resetting = true; draw() }, // back to its first view
     // draws every frame while on() is true, until the big parts have shown up in `need` frames running
     async warm(on = () => true, need = 6, most = 400) { const t0 = performance.now(); let good = 0; while (on() && good < need && performance.now() - t0 < most) { await new Promise(requestAnimationFrame); frame(performance.now()); good = solid() ? good + 1 : 0 } },

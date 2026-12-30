@@ -4,8 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
-import { blend, ease, GLIDE } from '/transitions/place.js?v=34'
-import { measure } from '/transitions/place.js?v=34'
+import { blend, ease, GLIDE } from '/transitions/place.js?v=35'
+import { measure } from '/transitions/place.js?v=35'
 
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t
 const PARTS = {

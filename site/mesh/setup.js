@@ -1,5 +1,5 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createMap } from './map3d.js?v=34'
+import { createMap } from './map3d.js?v=35'
 export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const NS='http://www.w3.org/2000/svg',$=s=>root.querySelector(s),X=x=>x+9,Y=y=>40-y;
 const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};

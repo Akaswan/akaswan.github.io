@@ -2,7 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { PARTS } from './parts.js'
-import { blend, ease, GLIDE } from '/transitions/place.js?v=34'
+import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=35'
 
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 const smooth = t => t * t * (3 - 2 * t)
@@ -138,7 +138,8 @@ export async function createBoard(canvas, { onPick, onTurn, entry, landed: here 
   // Some drivers leave holes where parts should be in the first frames. Keep drawing behind the still picture until
   // the big parts really show up (a hole is a see-through pixel), or give up waiting after 8 seconds.
   const gl = renderer.getContext(), px = new Uint8Array(4), at = new T.Vector3()
-  const solid = () => ['U1', 'U2', 'J1', 'J2', 'J3', 'J4', 'I1'].every(n => {
+  let trust = false // skip the check
+  const solid = () => trust || ['U1', 'U2', 'J1', 'J2', 'J3', 'J4', 'I1'].every(n => {
     const p = parts.get(n); p.box.getCenter(at); at.z += p.holder.position.z; model.localToWorld(at).project(camera)
     const x = (at.x + 1) / 2 * gl.drawingBufferWidth, y = (at.y + 1) / 2 * gl.drawingBufferHeight
     if (x < 0 || y < 0 || x >= gl.drawingBufferWidth || y >= gl.drawingBufferHeight) return true
@@ -153,7 +154,7 @@ export async function createBoard(canvas, { onPick, onTurn, entry, landed: here 
   })
   for (let ms = 300; ms <= 6000; ms += 300) setTimeout(draw, ms)
 
-  checked = true
+  checked = true; trust = direct3d(gl)
   return {
     home() { turned = false; resetting = true; draw() }, // back to its first view
 

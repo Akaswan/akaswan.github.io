@@ -1,5 +1,5 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createBoard } from './board.js?v=34'
+import { createBoard } from './board.js?v=35'
 export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)]
 // photo and render, one frame

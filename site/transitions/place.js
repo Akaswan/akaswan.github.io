@@ -3,6 +3,9 @@ import * as T from 'three'
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t
 export const GLIDE = 1, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
+// True on Windows, where browsers draw WebGL through Direct3D. Reading a pixel back there stalls every frame, so the models only check for missing parts while they load.
+export const direct3d = gl => { const x = gl.getExtension('WEBGL_debug_renderer_info'); return /Direct3D|D3D/.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) }
+
 // How big a point cloud looks (x/y middle and the longer side, in mm at the object's center) from `far` mm away
 export function outline(points, far) {
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9

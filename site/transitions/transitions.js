@@ -1,7 +1,7 @@
 // Clicking a project on the homepage turns the homepage into that project's page. Back plays it in reverse.
-import { able, plain, text, sleep, within, scope, dress, entryFrom } from './shared.js?v=34'
+import { able, plain, text, sleep, within, scope, dress, entryFrom } from './shared.js?v=35'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
-const HOME = '/', V = '?v=34', home = $('#main'), hero = $('.hero', home), first = window.startPage, homeTitle = first?.homeTitle || document.title // first: the project page this visit started on
+const HOME = '/', V = '?v=35', home = $('#main'), hero = $('.hero', home), first = window.startPage, homeTitle = first?.homeTitle || document.title // first: the project page this visit started on
 const quick = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, quick ? 0 : ms))
 history.scrollRestoration = 'manual'
 
@@ -30,6 +30,7 @@ const load = p => p.loading ??= (async () => {
   const [html, css] = await Promise.all([p.path, `/${p.key}/page.css${V}`].map(text))
   const doc = new DOMParser().parseFromString(html, 'text/html'), box = p.box = document.createElement('div'); box.className = 'detail'; box.id = 'd-' + p.key; box.inert = true; p.title = doc.title
   const own = $$('head style', doc).map(s => s.textContent).join('\n'); scope(box.id, `${css}\n${own}`)
+  for (const i of $$('img', doc)) i.decoding = 'async' // pictures further down must not hold up the first frames
   $('main', doc).removeAttribute('id'); box.append($('.top', doc), $('main', doc), $('.foot', doc)); $('#details').append(box)
   dress(box)
   $('.top', box).addEventListener('click', e => { const a = e.target.closest('a[href="/"],a[href^="/#"]'); if (a && plain(e)) { e.preventDefault(); leave(a.getAttribute('href')) } })
