@@ -1,0 +1,29 @@
+/* project pages waiting on top of the homepage until their link is clicked */
+.detail{position:absolute;left:0;right:0;top:0;z-index:10;visibility:hidden;pointer-events:none}
+.detail:not(.on){height:100vh;overflow:hidden}
+.detail.on{visibility:visible}
+.detail .still{display:none!important}
+.detail:not(.there) .top{visibility:hidden!important}
+.detail.there{position:relative;pointer-events:auto}
+.detail h1 .w{display:inline-block;transform-origin:0 0}
+.detail .intro canvas,.detail .hero canvas{transition:opacity .1s!important}
+#main.gone{display:none}
+/* while moving, the hero stays as it was when clicked, wherever the mouse goes */
+.moving{pointer-events:none}
+#main .moving a.held{background:#fff;color:var(--navy)}#main .moving a.held b{visibility:hidden}
+#main .moving .me{opacity:0}
+#main .moving .peek img:not(.shade){transition:none;opacity:0!important}#main .moving .peek img.held{opacity:1!important}
+#main .moving.handed .peek img.held{opacity:0!important}
+/* the mesh map while it is 3D */
+.map3d{position:absolute;left:0;top:0;width:100%;height:calc(100vh - 84px);min-height:600px;pointer-events:none;opacity:0;transition:opacity .1s;z-index:2}
+.map3d.ready{opacity:1}.map3d.done{opacity:0;transition-duration:.2s}
+.map3d canvas{position:absolute;inset:0;width:100%;height:100%}
+.map3d i{position:absolute;left:0;top:0;border-radius:50%;border-style:solid;display:grid;place-items:center;font-style:normal;font-weight:750;line-height:1;font-family:Mona,sans-serif}
+/* drawn but unseen while its link is pointed at, so it doesn't stall when it appears */
+.detail .demo.warm:not(.ready) iframe{visibility:visible;opacity:.002;will-change:transform}
+.detail:not(.there) .past{visibility:hidden}
+/* while its link is pointed at, the running app itself stands in for the picture, so the date is always today's */
+.detail .demo.peeking iframe{visibility:visible!important;opacity:1!important;transition:opacity .18s}
+/* Scholr, free of its window until it lands */
+.detail:not(.there) .demo{overflow:visible}.detail:not(.there) .screen{overflow:visible;background:none}
+.detail .demo iframe{opacity:0;transition:opacity .1s}.detail .demo.ready iframe{opacity:1}

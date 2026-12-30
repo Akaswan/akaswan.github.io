@@ -1,6 +1,7 @@
-// Runs the Scholr demo in the page. The still stays up until the calendar has drawn.
-(() => {
-  const $ = id => document.getElementById(id), demo = $('demo'), screen = $('screen'), still = screen.querySelector('img'), state = $('state'), full = $('full')
+// The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
+import { growApp } from './grow.js?v=4'
+export async function setup(root, entry) {
+  const $ = id => root.querySelector('#' + id), demo = $('demo'), screen = $('screen'), still = screen.querySelector('img'), state = $('state'), full = $('full')
   const SRC = '/scholr-demo/index.html#/calendar'
   let frame, run = 0
 
@@ -66,4 +67,5 @@
     document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen' })
   }
   start()
-})()
+  if (entry) return growApp(root, entry)
+}

@@ -1,3 +1,5 @@
+// This is a demo inside a portfolio: never ask the visitor for notification permission
+if ('Notification' in window) Notification.requestPermission = async () => 'denied'
 // Scholr scrolls to the current time. At night that shows an empty grid, so the demo opens on the morning instead.
 (() => {
   const hour = new Date().getHours(); if (hour >= 8 && hour < 18) return

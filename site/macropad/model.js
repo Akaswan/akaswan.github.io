@@ -4,6 +4,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
+import { blend, ease, GLIDE } from '/transitions/place.js?v=4'
+import { measure } from '/transitions/place.js?v=4'
+
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, smooth = t => t * t * (3 - 2 * t)
 const PARTS = {
   cap: ['Keycaps', 'Nine keys'],
@@ -22,7 +25,7 @@ const VIEWS = [
 ]
 const KEYS = Object.keys(VIEWS[0]), AWAY = 200 // past this a layer has left the picture
 
-export async function createPad(canvas, { onPick }) {
+export async function createPad(canvas, { onPick, entry }) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = T.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
@@ -51,9 +54,15 @@ export async function createPad(canvas, { onPick }) {
     if (!layers[name]) model.add(layers[name] = new T.Group()); layers[name].add(m)
   }
 
+  const START = { tilt: -28, spin: -18, far: 330 }; if (entry) Object.assign(START, measure(model, START))
+  // On the homepage the model waits where its picture is (START) and enter(1) moves it to its place on the page, over GLIDE seconds.
+  let inAt = entry ? 0 : 1, inTo = inAt, arrived = null
+  const step = dt => { if (inAt !== inTo) inAt = reduced ? inTo : inTo ? Math.min(1, inAt + dt / GLIDE) : Math.max(0, inAt - dt / GLIDE) }
+  const landed = () => { if (inAt === inTo && arrived) { arrived(); arrived = null } }
+  const solid = () => true
   let W = 1, H = 1, from = { ...VIEWS[0] }, to = VIEWS[0], t = 1, resetting = false, picked = null, visible = true, queued = false, last = 0
   const pose = { ...VIEWS[0] }, fit = () => Math.min(W * .41, H * .71) // size on screen of 118 mm, about the macropad's length
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.setViewOffset(W, H, -W * .225, 0, W, H); camera.updateProjectionMatrix(); draw() }
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; draw() }
   const q = new T.Quaternion(), qa = new T.Quaternion(), user = new T.Quaternion(), REST = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1)
   function draw() { if (!queued) { queued = true; requestAnimationFrame(frame) } }
   function frame(now) {
@@ -61,13 +70,15 @@ export async function createPad(canvas, { onPick }) {
     const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now
     if (t < 1) t = reduced ? 1 : Math.min(1, t + dt / .9)
     for (const k of KEYS) pose[k] = mix(from[k], to[k], smooth(t))
+    step(dt); const e = ease(inAt), px = fit() * pose.zoom; const tilt = mix(START.tilt, pose.tilt, e), spin = mix(START.spin, pose.spin, e)
     if (resetting) { user.slerp(REST, reduced ? 1 : 1 - Math.exp(-7 * dt)); if (user.angleTo(REST) < .002) { user.identity(); resetting = false } }
-    rig.quaternion.copy(q.copy(user).multiply(qa.setFromAxisAngle(X, pose.tilt * RAD)).multiply(qa.setFromAxisAngle(Z, pose.spin * RAD)))
+    rig.quaternion.copy(q.copy(user).multiply(qa.setFromAxisAngle(X, tilt * RAD)).multiply(qa.setFromAxisAngle(Z, spin * RAD)))
     model.position.z = -pose.mid
     for (const n in layers) { layers[n].position.z = pose[n]; layers[n].visible = Math.abs(pose[n]) < AWAY }
-    camera.position.z = 118 / pose.zoom / (2 * Math.tan(13 * RAD)) * (H / fit())
+    blend(camera, W, H, e, START, entry, { far: 118 / (2 * Math.tan(13 * RAD)) * (H / px), scale: px / 118, x: W * .725, y: H / 2 }, .86 / .88)
     renderer.render(scene, camera)
-    if (t < 1 || resetting) draw(); else last = 0
+    if (t < 1 || resetting || inAt !== inTo) draw(); else last = 0
+    landed()
   }
 
   const ray = new T.Raycaster(), hitAt = e => {
@@ -99,5 +110,9 @@ export async function createPad(canvas, { onPick }) {
   // some drivers skip pieces in the first frames, so draw for a moment behind the still picture before showing it
   await new Promise(ok => { const t0 = performance.now(), warm = () => { draw(); performance.now() - t0 < 700 ? requestAnimationFrame(warm) : ok() }; warm() })
   for (let ms = 300; ms <= 6000; ms += 300) setTimeout(draw, ms)
-  return { view(i) { from = { ...pose }; to = VIEWS[i]; t = 0; resetting = true; draw() }, pick }
+  return { view(i) { from = { ...pose }; to = VIEWS[i]; t = 0; resetting = true; draw() }, pick,
+    // draws every frame while on() is true, until the big parts have shown up in `need` frames running
+    async warm(on = () => true, need = 6, most = 400) { const t0 = performance.now(); let good = 0; while (on() && good < need && performance.now() - t0 < most) { await new Promise(requestAnimationFrame); frame(performance.now()); good = solid() ? good + 1 : 0 } },
+    enter(to) { inTo = to; resetting = true; return new Promise(ok => { arrived = ok; draw() }) },
+  }
 }

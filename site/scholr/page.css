@@ -1,6 +1,5 @@
 body{background:#fff}
-.top{padding-block:16px}
-.try{background:var(--maize);padding:26px 0 clamp(48px,4.5vw,80px)}
+.try{background:var(--maize);padding:18px 0 clamp(48px,4.5vw,80px)}
 .intro{display:grid;grid-template-columns:1.32fr 1fr;gap:clamp(40px,5vw,96px);align-items:end;margin-bottom:24px}
 .intro h1{font-size:clamp(46px,4.05vw,76px)}
 .intro p{font-size:clamp(17px,1.25vw,22px);line-height:1.42}

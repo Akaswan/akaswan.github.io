@@ -2,6 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { PARTS } from './parts.js'
+import { blend, ease, GLIDE } from '/transitions/place.js?v=4'
 
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 const smooth = t => t * t * (3 - 2 * t)
@@ -9,7 +10,7 @@ const smooth = t => t * t * (3 - 2 * t)
 const POSES = [{ tilt: -34, flip: 0, spin: -20, zoom: 1, shadow: 1 }, { tilt: -30, flip: 180, spin: 18, zoom: 1, shadow: 1 }]
 const KEYS = Object.keys(POSES[0])
 
-export async function createBoard(canvas, { onPick }) {
+export async function createBoard(canvas, { onPick, entry }) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.35
@@ -79,21 +80,30 @@ export async function createBoard(canvas, { onPick }) {
   const q = new T.Quaternion(), qa = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1)
   // The visitor's own rotation, applied in screen space on top of the chapter's pose, so drags always follow the pointer.
   const user = new T.Quaternion(), REST = new T.Quaternion()
-  const pose = {}
+  const pose = {}, START = { tilt: 0, spin: 0, far: 116, span: 38.1, x: 0, y: 0, light: 1.05, glare: 62 }
+  // On the homepage the model waits where its picture is (START) and enter(1) moves it to its place on the page, over GLIDE seconds.
+  let inAt = entry ? 0 : 1, inTo = inAt, arrived = null
+  const step = dt => { if (inAt !== inTo) inAt = reduced ? inTo : inTo ? Math.min(1, inAt + dt / GLIDE) : Math.max(0, inAt - dt / GLIDE) }
+  const landed = () => { if (inAt === inTo && arrived) { arrived(); arrived = null } }
   function draw() { if (!queued) { queued = true; requestAnimationFrame(frame) } }
+  let checked = false
   function frame(t) {
     queued = false; if (!visible) { last = 0; return }
     const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t
     const d = target - now; now = reduced || Math.abs(d) < .0005 ? target : now + Math.sign(d) * Math.min(Math.abs(d), dt / .8)
     const k = smooth(clamp(now, 0, 1)); for (const n of KEYS) pose[n] = mix(POSES[0][n], POSES[1][n], k)
+    step(dt); const e = ease(inAt), px = fit(); pose.tilt = mix(START.tilt, pose.tilt, e); pose.spin = mix(START.spin, pose.spin, e); pose.flip *= e
+    renderer.toneMappingExposure = mix(START.light, 1.35, e); scene.environmentRotation.x = mix(START.glare, 90, e) * RAD // the picture's softer light
     if (resetting) { user.slerp(REST, reduced ? 1 : 1 - Math.exp(-7 * dt)); if (user.angleTo(REST) < .002) { user.identity(); resetting = false } }
     q.copy(user).multiply(qa.setFromAxisAngle(X, pose.tilt * RAD)).multiply(qa.setFromAxisAngle(Z, pose.spin * RAD)).multiply(qa.setFromAxisAngle(Y, pose.flip * RAD))
     rig.quaternion.copy(q)
     turnRate = 3.2 / fit() // Same feel at any size: dragging one board width turns it about 180 degrees
-    camera.position.z = 38.1 / near(pose.zoom) / (2 * Math.tan(13 * RAD)) * (H / fit())
+    blend(camera, W, H, e, START, entry, { far: 38.1 / near(pose.zoom) / (2 * Math.tan(13 * RAD)) * (H / px), scale: px * near(pose.zoom) / 38.1, x: W * .725, y: H / 2 }, .85 / .88)
     shadow.position.set(3, -4, -36); shadow.material.opacity = pose.shadow
     renderer.render(scene, camera)
-    if (now !== target || resetting) draw(); else last = 0
+    for (let i = 0; i < 3 && checked && !solid(); i++) renderer.render(scene, camera) // the driver dropped some parts: draw this frame again before it's shown
+    if (now !== target || resetting || inAt !== inTo) draw(); else last = 0
+    landed()
   }
 
   const ray = new T.Raycaster(), hitAt = e => {
@@ -141,8 +151,12 @@ export async function createBoard(canvas, { onPick }) {
   })
   for (let ms = 300; ms <= 6000; ms += 300) setTimeout(draw, ms)
 
+  checked = true
   return {
     view(i) { target = i; resetting = true; draw() },
     pick,
+    // draws every frame while on() is true, until the big parts have shown up in `need` frames running
+    async warm(on = () => true, need = 6, most = 400) { const t0 = performance.now(); let good = 0; while (on() && good < need && performance.now() - t0 < most) { await new Promise(requestAnimationFrame); frame(performance.now()); good = solid() ? good + 1 : 0 } },
+    enter(to) { inTo = to; resetting = true; return new Promise(ok => { arrived = ok; draw() }) },
   }
 }

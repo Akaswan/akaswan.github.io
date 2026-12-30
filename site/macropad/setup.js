@@ -1,15 +1,10 @@
-import { createPad } from './model.js'
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
+import { createPad } from './model.js?v=4'
+export async function setup(root, entry) {
+const $=(s,r=root)=>r.querySelector(s),$$=(s,r=root)=>[...r.querySelectorAll(s)];
 document.documentElement.classList.add('js');
 
-/* the live model */
-const canvas=$('#pad'),card=$('#part'),views=$$('.views button');
-const info=(name,x)=>{card.hidden=!x;if(x){$('#part-name').textContent=x[0];$('#part-meta').textContent=x[1];$('#part-role').textContent=x[2]||''}};
-createPad(canvas,{onPick:info}).then(p=>{canvas.classList.add('ready');
- views.forEach((x,i)=>x.addEventListener('click',()=>{views.forEach(y=>y.setAttribute('aria-pressed',y===x));p.pick(null);p.view(i)}));
- $('#part-close').addEventListener('click',()=>p.pick(null));addEventListener('keydown',e=>{if(e.key==='Escape')p.pick(null)});
-}).catch(e=>{console.warn('3D model unavailable:',e);canvas.hidden=true;$('.views').hidden=true});
-
+document.documentElement.classList.add('js');
 /* sheets */
 const arts=$$('.sheets article'),bar=$('.tabs');
 arts.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.dataset.tab;b.setAttribute('role','tab');b.id='t-'+a.id;b.setAttribute('aria-controls',a.id);
@@ -23,3 +18,11 @@ function fit(f){dlg.classList.toggle('fit',f);$('#bz').textContent=f?'Full size'
 $('#bz').onclick=()=>fit(!dlg.classList.contains('fit'));$('#bx').onclick=()=>dlg.close();dlg.onclose=()=>document.documentElement.style.overflow='';
 let d;pan.onpointerdown=e=>{if(e.pointerType==='mouse'){d=[e.clientX+pan.scrollLeft,e.clientY+pan.scrollTop];pan.setPointerCapture(e.pointerId);e.preventDefault();pan.focus()}};
 pan.onpointermove=e=>{if(d)pan.scrollTo(d[0]-e.clientX,d[1]-e.clientY)};pan.onpointerup=pan.onpointercancel=()=>d=null;
+/* the live model */
+const canvas=$('#pad'),card=$('#part'),views=$$('.views button');
+const info=(name,x)=>{card.hidden=!x;if(x){$('#part-name').textContent=x[0];$('#part-meta').textContent=x[1];$('#part-role').textContent=x[2]||''}};
+return createPad(canvas,{onPick:info,entry}).then(p=>{if(!entry)canvas.classList.add('ready');
+ views.forEach((x,i)=>x.addEventListener('click',()=>{views.forEach(y=>y.setAttribute('aria-pressed',y===x));p.pick(null);p.view(i)}));
+ $('#part-close').addEventListener('click',()=>p.pick(null));addEventListener('keydown',e=>{if(e.key==='Escape')p.pick(null)});
+ return {...p,show:on=>canvas.classList.toggle('ready',on),reset(){p.pick(null);views[0].click()}}});
+}

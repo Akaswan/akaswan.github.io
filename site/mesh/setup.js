@@ -1,4 +1,7 @@
-const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s),X=x=>x+9,Y=y=>40-y;
+// The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
+import { createMap } from './map3d.js?v=4'
+export async function setup(root, entry) {
+const NS='http://www.w3.org/2000/svg',$=s=>root.querySelector(s),X=x=>x+9,Y=y=>40-y;
 const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
 const RAMP=['#2f5f98','#5a8fce','#93bdec','#eaf2fb'],DIRECT='#7fb2ea',RELAY='#ffc91f';
 const bin=(v,cuts)=>cuts.filter(c=>v>=c).length;
@@ -12,7 +15,7 @@ const START={A:[-1.5,18.5],B:[20.5,.5],C:[-.5,24.5]};
 const minus=v=>String(v).replace('-','−');
 const paint=(r,f)=>{r.setAttribute('fill',f||'none');r.style.stroke=f?'':'#5a8fce'};
 
-fetch('/assets/mesh-data.json').then(r=>r.json()).then(D=>{
+const D=await fetch('/assets/mesh-data.json').then(r=>r.json());{
   let node='C',view='route',cur=null,rects=[];
   const map=$('#map');
   const defs=el(map,'defs'),f=el(defs,'filter',{id:'walls','color-interpolation-filters':'sRGB'});
@@ -45,9 +48,9 @@ fetch('/assets/mesh-data.json').then(r=>r.json()).then(D=>{
     if(view==='route'){const d=document.createElement('div');d.style.fontWeight=400;d.textContent='Point at a square for its numbers.';L.append(d)}};
   const draw=()=>{gc.replaceChildren();rects=D.cells[node].map(c=>[el(gc,'rect',{x:X(c[0])-.5,y:Y(c[1])-.5,width:1,height:1,rx:.18}),c]);
     gn.replaceChildren();for(const k of 'ABC')mark(gn,k,k===node);color();pick(at(START[node]))};
-  const press=(sel,b)=>document.querySelectorAll(sel).forEach(o=>o.setAttribute('aria-pressed',o===b));
-  document.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{node=b.dataset.node;press('[data-node]',b);draw()});
-  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;press('[data-view]',b);color()});
+  const press=(sel,b)=>root.querySelectorAll(sel).forEach(o=>o.setAttribute('aria-pressed',o===b));
+  root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{node=b.dataset.node;press('[data-node]',b);draw()});
+  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;press('[data-view]',b);color()});
   map.addEventListener('pointermove',e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse()),q=[p.x-9,40-p.y],c=at(q);
     if(c!==cur&&Math.hypot(c[0]-q[0],c[1]-q[1])<2.5)pick(c)});
   map.addEventListener('pointerleave',()=>{if(document.activeElement!==map)pick(at(START[node]))});
@@ -55,4 +58,6 @@ fetch('/assets/mesh-data.json').then(r=>r.json()).then(D=>{
     const s=c=>{const u=c[0]-cur[0],v=c[1]-cur[1],f=u*d[0]+v*d[1],o=Math.abs(u*d[1])+Math.abs(v*d[0]);return f>0&&o<=f*2?f+o*2:1e9};
     const c=D.cells[node].reduce((a,c)=>s(c)<s(a)?c:a);if(s(c)<1e9)pick(c)});
   draw();
-});
+}
+if(entry){const m=await createMap(root,D,entry);return{...m,reset(){$('[data-node=C]').click();$('[data-view=route]').click()}}}
+}

@@ -1,6 +1,7 @@
-import { createBoard } from './board.js'
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
-
+// The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
+import { createBoard } from './board.js?v=4'
+export async function setup(root, entry) {
+const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)]
 // photo and render, one frame
 const cmp = $('.compare'), range = $('.compare input')
 const set = v => { v = Math.min(100, Math.max(0, v)); cmp.style.setProperty('--x', v + '%'); return v }
@@ -12,8 +13,10 @@ range.addEventListener('input', () => set(+range.value)); set(+range.value)
 // the live board
 const canvas = $('#board'), card = $('#part'), views = $$('.views button')
 const show = (name, info) => { card.hidden = !info; if (info) { $('#part-name').textContent = info[0]; $('#part-meta').textContent = info[1]; $('#part-role').textContent = info[2] } }
-createBoard(canvas, { onPick: show }).then(b => {
-  canvas.classList.add('ready')
+return createBoard(canvas, { onPick: show, entry }).then(b => {
+  if (!entry) canvas.classList.add('ready')
   views.forEach((x, i) => x.addEventListener('click', () => { views.forEach(y => y.setAttribute('aria-pressed', y === x)); b.pick(null); b.view(i) }))
   $('#part-close').addEventListener('click', () => b.pick(null)); addEventListener('keydown', e => { if (e.key === 'Escape') b.pick(null) })
-}).catch(e => { console.warn('3D board unavailable:', e); canvas.hidden = true; $('.views').hidden = true })
+  return { ...b, show: on => canvas.classList.toggle('ready', on), reset() { b.pick(null); views[0].click() } }
+})
+}

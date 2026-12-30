@@ -8,90 +8,35 @@
 <meta name="theme-color" content="#ffc91f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/shared/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/shared/site.css?v=2"><link rel="stylesheet" href="/home.css?v=2">
+<link rel="stylesheet" href="/shared/site.css?v=2"><link rel="stylesheet" href="/home.css?v=16">
+<link rel="stylesheet" id="transitions-css" href="/transitions/transitions.css?v=4">
 <script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main">
-<div class="hero">
+<div class="hero" id="projects">
   <header class="top"><a class="name" href="/">Ariel Kaswan</a>
-    <nav aria-label="Main"><a href="#projects">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
-  <img class="me" src="/img/ariel.webp" width="1100" height="1100" alt="Ariel Kaswan" fetchpriority="high">
+    <nav aria-label="Main"><a href="#projects">Projects</a><a href="#work">Work &amp; contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
+  <div class="me"><img src="/img/ariel.webp" width="1100" height="1100" alt="Ariel Kaswan" fetchpriority="high"></div>
+  <!-- pointing at a project below shows its picture in the photo's place -->
+  <div class="peek" aria-hidden="true"><img src="/img/peek-encoder.webp?v=8" alt="" fetchpriority="low"><img src="/img/peek-macropad.webp?v=8" alt="" fetchpriority="low"><img src="/img/peek-mesh.webp?v=8" alt="" fetchpriority="low"><img src="/img/peek-power.webp?v=8" alt="" fetchpriority="low"><img src="/img/peek-scholr.webp?v=8" alt="" fetchpriority="low"></div>
   <div class="hero-copy">
     <h1>I’m Ariel Kaswan. <br>I build hardware <br>for robots.</h1>
-    <p>I study computer engineering at the University of Michigan, class of 2029. I design circuit boards for the Michigan Mars Rover team and wireless networks for robots in the DASC Lab.</p>
     <p class="want">I’m looking for a hardware internship for summer 2027.</p>
-    <div class="acts"><a class="btn" href="/resume/">View resume</a><a class="btn line" href="mailto:akaswan06@gmail.com">Email me</a></div>
-    <p class="also"><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></p>
+    <p>I study computer engineering at the University of Michigan, class of 2029. I design circuit boards for the Michigan Mars Rover team and wireless networks for robots in the DASC Lab.</p>
+    <div class="acts"><a class="btn" href="/resume/">View resume</a><a class="btn line" href="mailto:akaswan06@gmail.com">Email me</a><a class="btn line" href="https://linkedin.com/in/Ariel029">LinkedIn</a><a class="btn line" href="https://github.com/Akaswan">GitHub</a></div>
   </div>
   <nav class="index" aria-label="Projects">
-    <a href="/encoder/"><b>Encoder board</b>Joint angles for a Mars rover</a>
-    <a href="/macropad/"><b>Macropad</b>Nine keys and a knob</a>
-    <a href="/mesh/"><b>Wi-Fi mesh</b>A network for robots</a>
-    <a href="/power/"><b>Power boards</b>7 V buck converters for the rover</a>
-    <a href="/scholr/"><b>Scholr</b>A calendar that plans work</a>
+    <a href="/encoder/"><b>Encoder board</b>Position sensor for a rover arm</a>
+    <a href="/macropad/"><b>Macropad</b>Nine keys, a knob and a screen</a>
+    <a href="/mesh/"><b>Wi-Fi mesh</b>Four routers linking lab robots</a>
+    <a href="/power/"><b>Power boards</b>7 V supplies for a Mars rover</a>
+    <a href="/scholr/"><b>Scholr</b>Plans work around due dates</a>
   </nav>
 </div>
 
-<section class="enc" id="projects" aria-labelledby="h-enc"><span class="anchor" id="encoder"></span>
-  <div class="copy">
-    <h2 id="h-enc">Absolute encoder board</h2>
-    <p>For the arm of Michigan’s Mars rover. I led the project, designed the board and soldered the first one.</p>
-    <a class="btn" href="/encoder/">See the encoder board</a>
-  </div>
-  <div class="board" id="board"></div>
-  <canvas id="enc-gl" role="img" aria-label="The encoder board in 3D, a small green circuit board with its connectors along the front edge"></canvas>
-</section>
-
-<section class="macro" id="macropad" aria-labelledby="h-mac">
-  <div class="copy">
-    <h2 id="h-mac">3×3 macropad</h2>
-    <p>Nine keys, a knob and a display on an RP2040. Schematic done, case and board in progress.</p>
-    <a class="btn" href="/macropad/">See the macropad</a>
-  </div>
-  <div class="pad" id="pad"></div>
-  <canvas id="pad-gl" role="img" aria-label="The macropad in 3D, pulled apart: knob, keycaps, display, top case, switches, circuit board and bottom case"></canvas>
-</section>
-
-<div class="stage" id="stage">
-  <div class="view" id="view"><canvas id="gl" aria-hidden="true"></canvas>
-    <div class="pins" id="pins" aria-hidden="true"><i data-node="A">A</i><i data-node="B">B</i><i data-node="C">C</i></div>
-    <div class="tip" id="tip" aria-hidden="true"></div></div>
-  <section class="mesh on-navy" aria-labelledby="h-mesh"><span class="anchor" id="mesh"></span>
-    <div class="hold"><div class="copy">
-      <h2 id="h-mesh">Wi-Fi mesh for robots</h2>
-      <p>Four routers, one network, mapped over a 625 m drive around the building.</p>
-      <a class="btn" href="/mesh/">See the mesh network</a>
-    </div><img class="still" src="/assets/mesh-map-on-dark.svg" alt="Map of a building floor showing signal strength to node C" loading="lazy">
-    <div class="panel">
-      <div class="switch" role="group" aria-label="Show the signal to"><span>Signal to node</span>
-        <button type="button" data-n="A" aria-pressed="false">A</button><button type="button" data-n="B" aria-pressed="false">B</button><button type="button" data-n="C" aria-pressed="true">C</button></div>
-      <p class="key"><span><i></i>Direct</span><span><i class="r"></i>Through a relay</span></p>
-    </div></div>
-  </section>
-</div>
-
-<section class="power" id="power" aria-labelledby="h-pow">
-  <div class="card" id="pow"></div>
-  <canvas id="pow-gl" role="img" aria-label="The 7 V power card in 3D, a long green circuit board with a large inductor in the middle and a fuse and a connector at each end"></canvas>
-  <div class="wrap cols">
-    <h2 id="h-pow">Rover power boards</h2>
-    <div><p>Two 7&nbsp;V converters for Michigan’s Mars rover. I designed the schematic for the science board’s, and soldered this one, which a teammate designed.</p><a class="btn" href="/power/">See the power boards</a></div>
-  </div>
-</section>
-
-<section class="scholr" id="scholr" aria-labelledby="h-sch">
-  <div class="wrap split">
-    <a class="shot" href="/scholr/" tabindex="-1" aria-hidden="true"><img src="/img/scholr.webp" width="1700" height="1063" alt="" loading="lazy"></a>
-    <div class="copy">
-      <h2 id="h-sch">Scholr</h2>
-      <p>A calendar app built around due dates, made with Claude Code.</p>
-      <a class="btn" href="/scholr/">Try the live demo</a>
-    </div>
-  </div>
-</section>
-
+<div class="last">
 <section class="work" id="work" aria-labelledby="h-work">
   <div class="wrap">
     <h2 id="h-work">Where I’ve worked</h2>
@@ -108,10 +53,9 @@
     <div class="acts"><a class="btn" href="/resume/">View resume</a><a class="btn line" href="https://linkedin.com/in/Ariel029">LinkedIn</a><a class="btn line" href="https://github.com/Akaswan">GitHub</a></div></div>
   </div>
 </section>
+</div>
 </main>
-<script type="module" src="/stage.js?v=2"></script>
-<script type="module" src="/board-live.js?v=2"></script>
-<script type="module" src="/macropad-live.js?v=2"></script>
-<script type="module" src="/card-live.js?v=2"></script>
+<div id="details"></div>
+<script type="module" src="/transitions/transitions.js?v=4"></script>
 </body>
 </html>
