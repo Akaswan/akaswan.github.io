@@ -1,0 +1,4 @@
+# Keep bundled and generated files out of GitHub's language stats and diffs
+site/lib/** linguist-vendored
+site/scholr-demo/assets/** linguist-generated
+site/resume/resume.svg linguist-generated
