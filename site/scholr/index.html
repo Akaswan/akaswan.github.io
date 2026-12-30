@@ -1,29 +1,47 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scholr | Ariel Kaswan</title><meta name="description" content="Scholr is a desktop calendar and task app built around assignments. Try a working build in the browser with sample data.">
+<title>Scholr | Ariel Kaswan</title><meta name="description" content="Scholr is a desktop calendar built around coursework. Try the app in your browser with sample data.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/shared/site.css?v=2"><link rel="stylesheet" href="/scholr/page.css?v=4"><script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script></head><body>
+<link rel="stylesheet" href="/shared/site.css?v=2"><link rel="stylesheet" href="/scholr/page.css?v=34"><link rel="stylesheet" id="transitions-css" href="/transitions/transitions.css?v=34"><script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="name" href="/">Ariel Kaswan</a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#work">Work &amp; contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
 <main id="main">
 
 <section class="try"><div class="wrap">
-<div class="intro">
-<h1>Scholr, a calendar built around assignments</h1>
-<p>A desktop app I’ve been building with Claude Code since January 2026. It pulls due dates out of a syllabus, and I drag work sessions onto the week.</p>
+<div class="about">
+  <h1>Scholr</h1>
+  <p>Scholr is a desktop calendar I built around coursework. It uses Gemini to import assignments and exams from a syllabus, then helps me schedule time to work on them.</p>
+  <dl class="facts">
+    <div><dt>Auto-schedule</dt><dd>Plans work sessions based on how I handled similar assignments</dd></div>
+    <div><dt>Calendars</dt><dd>Google Calendar and Apple Calendar</dd></div>
+    <div><dt>Built with</dt><dd>TypeScript, React and Electron, using Claude Code</dd></div>
+  </dl>
+  <div class="tools">
+    <p><b id="state" role="status">Live demo.</b> This is the actual app with sample data. Drag a work session to move it, or run Auto-schedule on Homework 10.</p>
+    <div class="acts"><a class="btn" id="full" href="/scholr-demo/index.html#/calendar" target="_blank" rel="noopener">Full screen</a><button type="button" class="btn line" id="reset">Reset</button><a class="past" href="#auto">Skip past the demo</a></div>
+  </div>
 </div>
-<div class="demo" id="demo">
-<div class="bar">
-<p><b id="state" role="status">Live demo</b> Drag a work session to move it. Made-up data. Syllabus import and calendar sync need the desktop app.</p>
-<div><button type="button" id="reset">Reset</button><a id="full" href="/scholr-demo/index.html#/calendar" target="_blank" rel="noopener">Full screen</a></div>
-</div>
-<a class="past" href="#dash">Skip past the demo</a>
-<div class="screen" id="screen"><img src="/assets/scholr-calendar.webp" width="2880" height="1800" alt="Scholr’s calendar: five days of lectures and work sessions, colored by class."></div>
+<div class="demo" id="demo"><div class="screen" id="screen"><img src="/assets/scholr-window.webp?v=2" width="1920" height="1600" alt="Scholr’s calendar: five days of lectures and work sessions, colored by class."></div></div>
+</div></section>
+
+<section class="auto" id="auto" tabindex="-1"><div class="wrap">
+<div class="say"><h2>How auto&#8209;schedule works</h2>
+  <p>I select an assignment, and Scholr proposes work sessions for me to review.</p>
+  <ol>
+    <li><b>Match</b><span>Finds the most similar past assignment in the same class</span></li>
+    <li><b>Plan</b><span>Uses the number of sessions it took, how long they were and how far ahead of the deadline I started</span></li>
+    <li><b>Place</b><span>Fits the sessions around lectures, calendar events and other work</span></li>
+  </ol>
+  <p class="note">For a new type of assignment with no history, Gemini estimates the sessions instead.</p></div>
+<div class="plan">
+  <figure><figcaption>Homework 9 is matched to Homework 8</figcaption><img src="/assets/scholr-match.webp?v=3" width="1896" height="552" loading="lazy" alt="Scholr’s auto-schedule window with Homework 9 selected. It uses past data from Homework 8: two sessions, three hours, started three days before it was due."></figure>
+  <figure><figcaption>Scholr proposes two sessions of the same length</figcaption><img src="/assets/scholr-plan.webp?v=3" width="2080" height="1244" loading="lazy" alt="The proposed plan: Homework 9, work session 1 on Wednesday from 5:00 to 6:30 PM and work session 2 on Friday from 3:45 to 5:15 PM."></figure>
 </div>
 </div></section>
 
-<section class="dash" id="dash" tabindex="-1"><div class="wrap">
-<div class="shot"><img src="/assets/scholr-today.webp" width="2880" height="1800" loading="lazy" alt="Scholr’s dashboard: the current work block with a timer, today’s schedule, the next exam and a bar chart of hours studied and planned this week."></div>
-<div class="say"><h2>Built with Claude Code</h2><p>TypeScript, React and Tauri. In progress since January 2026.</p></div>
+<section class="made on-navy" aria-labelledby="h-made"><div class="wrap">
+<div class="shot"><img src="/assets/scholr-dash.webp?v=2" width="2360" height="1720" loading="lazy" alt="Scholr’s dashboard: the next lecture, today’s schedule, the next exam and a bar chart of hours studied and planned this week."></div>
+<div class="say"><h2 id="h-made">Built with Claude Code</h2>
+  <p>I manage development with git branches and a CLAUDE.md file that documents the architecture for each session. More than 400 automated tests cover areas such as scheduling, calendar sync and data migrations.</p></div>
 </div></section>
 
 </main>
@@ -33,4 +51,4 @@
 <a href="/mesh/"><b>Wi-Fi mesh</b>Four routers linking lab robots</a>
 <a href="/power/"><b>Power boards</b>7 V supplies for a Mars rover</a>
 </nav><div class="end"><p>Looking for a hardware internship for summer 2027</p><div><a href="mailto:akaswan06@gmail.com">akaswan06@gmail.com</a><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></div></div></div></footer>
-<script type="module" src="/transitions/boot.js?v=4" data-page="scholr"></script></body></html>
+<script type="module" src="/transitions/boot.js?v=34" data-page="scholr"></script></body></html>

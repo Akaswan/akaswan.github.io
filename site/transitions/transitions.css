@@ -2,7 +2,7 @@
 .detail{position:absolute;left:0;right:0;top:0;z-index:10;visibility:hidden;pointer-events:none}
 .detail:not(.on){height:100vh;overflow:hidden}
 .detail.on{visibility:visible}
-.detail .still{display:none!important}
+.detail:not(.first) .still{display:none!important}
 .detail:not(.there) .top{visibility:hidden!important}
 .detail.there{position:relative;pointer-events:auto}
 .detail h1 .w{display:inline-block;transform-origin:0 0}
@@ -25,5 +25,5 @@
 /* while its link is pointed at, the running app itself stands in for the picture, so the date is always today's */
 .detail .demo.peeking iframe{visibility:visible!important;opacity:1!important;transition:opacity .18s}
 /* Scholr, free of its window until it lands */
-.detail:not(.there) .demo{overflow:visible}.detail:not(.there) .screen{overflow:visible;background:none}
+.detail:not(.there) .demo{overflow:visible}.detail:not(.there) .screen{overflow:visible;background:none;box-shadow:none}
 .detail .demo iframe{opacity:0;transition:opacity .1s}.detail .demo.ready iframe{opacity:1}

@@ -1,9 +1,9 @@
 // The mesh map in 3D, as in the homepage picture. enter(1) tips it flat, sinks the bars and lands it square for square on the page's own map.
 import * as T from 'three'
-import { blend, ease, outline, GLIDE } from '/transitions/place.js?v=4'
+import { blend, ease, outline, GLIDE } from '/transitions/place.js?v=34'
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), POST = 13
 
-export async function createMap(root, D, entry) {
+export async function createMap(root, D, entry, landed) {
   const quick = matchMedia('(prefers-reduced-motion:reduce)').matches, svg = root.querySelector('#map'), lead = root.querySelector('.hero')
   const wrap = document.createElement('div'); wrap.className = 'map3d'; const cv = document.createElement('canvas'); wrap.append(cv); lead.style.position = 'relative'; lead.append(wrap)
   const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -23,7 +23,7 @@ export async function createMap(root, D, entry) {
   const bars = new T.Mesh(g, new T.ShaderMaterial({ uniforms: { e: at }, vertexShader: 'attribute vec3 spot,hue,last;uniform float e;varying vec3 c;void main(){vec3 p=position;p.z*=max(.03,spot.z*(1.-e));p.xy+=spot.xy;vec3 n=normalize(mat3(modelMatrix)*normal);float l=.5+.5*max(0.,dot(n,normalize(vec3(-.5,.45,.75))));c=mix(hue*l+vec3(.03,.06,.1)*(1.-l),last,e);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}' })); bars.frustumCulled = false; turn.add(bars)
   const pins = 'ABC'.split('').map(k => { const [x, y] = D.nodes[k], post = new T.Mesh(new T.CylinderGeometry(.2, .2, 1, 16), new T.MeshBasicMaterial({ color: '#001f42' })); post.rotation.x = Math.PI / 2; turn.add(post)
     const el = document.createElement('i'); el.textContent = k; wrap.append(el); point(x - mx, y - my, POST + 3); return { k, x: x - mx, y: y - my, post, el } })
-  Object.assign(START, outline(pts, START.far)); let W = 1, H = 1, now = 0, to = 0, arrived = null, last = 0, asked = false
+  Object.assign(START, outline(pts, START.far)); let W = 1, H = 1, now = landed ? 1 : 0, to = now, arrived = null, last = 0, asked = false
   const size = () => { W = wrap.clientWidth; H = wrap.clientHeight; R.setSize(W, H, false); cam.aspect = W / H; ask() }, v = new T.Vector3()
   const tint = (a, b, e) => `rgb(${hex(a).map((c, i) => mix(c, hex(b)[i], e) * 255 | 0)})`
   function ask() { if (!asked) { asked = true; requestAnimationFrame(frame) } }
@@ -42,5 +42,5 @@ export async function createMap(root, D, entry) {
   }
   const warm = async (on = () => true, need = 6) => { for (let i = 0; i < need && on(); i++) { await new Promise(requestAnimationFrame); frame(performance.now()) } }
   new ResizeObserver(size).observe(wrap); size(); await R.compileAsync(S, cam); await warm(undefined, 20)
-  return { warm, show: on => wrap.classList.toggle('ready', on), enter(x) { to = x; return new Promise(ok => { arrived = ok; ask() }) }, settle: on => wrap.classList.toggle('done', on), late: [svg] }
+  return { warm, show: on => wrap.classList.toggle('ready', on), enter(x, atOnce) { to = x; if (atOnce) now = x; return new Promise(ok => { arrived = ok; ask() }) }, settle: on => wrap.classList.toggle('done', on), late: [svg] }
 }

@@ -1,6 +1,6 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createMap } from './map3d.js?v=4'
-export async function setup(root, entry) {
+import { createMap } from './map3d.js?v=34'
+export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const NS='http://www.w3.org/2000/svg',$=s=>root.querySelector(s),X=x=>x+9,Y=y=>40-y;
 const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
 const RAMP=['#2f5f98','#5a8fce','#93bdec','#eaf2fb'],DIRECT='#7fb2ea',RELAY='#ffc91f';
@@ -59,5 +59,5 @@ const D=await fetch('/assets/mesh-data.json').then(r=>r.json());{
     const c=D.cells[node].reduce((a,c)=>s(c)<s(a)?c:a);if(s(c)<1e9)pick(c)});
   draw();
 }
-if(entry){const m=await createMap(root,D,entry);return{...m,reset(){$('[data-node=C]').click();$('[data-view=route]').click()}}}
+if(entry){const m=await createMap(root,D,entry,landed);return{...m,reset(){$('[data-node=C]').click();$('[data-view=route]').click()}}}
 }

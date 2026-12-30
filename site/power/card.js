@@ -1,15 +1,15 @@
-// The live card on /power/: front and back views, drag to turn, click a part. Same behaviour as the encoder page.
+// The live card on /power/: drag to turn, click a part. Same behaviour as the encoder page.
 import * as T from 'three'
 import { loadCard, studio } from '/card3d.js'
 import { PARTS } from './parts.js'
-import { blend, ease, GLIDE } from '/transitions/place.js?v=4'
-import { measure } from '/transitions/place.js?v=4'
+import { blend, ease, GLIDE } from '/transitions/place.js?v=34'
+import { measure } from '/transitions/place.js?v=34'
 
 const RAD = Math.PI / 180, LONG = 80.77, FOV = 22
-const VIEWS = [{ tilt: -42, flip: 0, spin: 7 }, { tilt: -30, flip: 180, spin: -7 }]
-export const fit = (w, h) => Math.min(w * .84, h * 1.62, 1560) // card length in pixels; page.css sizes the still picture the same way
+const VIEW = { tilt: -28, spin: 48 }
+export const fit = (w, h) => Math.min(w * .47, h * .82) // card length in pixels; page.css sizes the still picture the same way
 
-export async function createCard(canvas, { onPick, entry }) {
+export async function createCard(canvas, { onPick, onTurn, entry, landed: here }) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.35
@@ -24,26 +24,26 @@ export async function createCard(canvas, { onPick, entry }) {
 
   const START = { tilt: -28, spin: 52, far: 165 }; if (entry) Object.assign(START, measure(model, START))
   // On the homepage the model waits where its picture is (START) and enter(1) moves it to its place on the page, over GLIDE seconds.
-  let inAt = entry ? 0 : 1, inTo = inAt, arrived = null
+  let inAt = entry && !here ? 0 : 1, inTo = inAt, arrived = null
   const step = dt => { if (inAt !== inTo) inAt = reduced ? inTo : inTo ? Math.min(1, inAt + dt / GLIDE) : Math.max(0, inAt - dt / GLIDE) }
   const landed = () => { if (inAt === inTo && arrived) { arrived(); arrived = null } }
-  let W = 1, H = 1, target = 0, now = 0, resetting = false, picked = null, visible = true, queued = false, last = 0
-  const q = new T.Quaternion(), qa = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1), user = new T.Quaternion(), REST = new T.Quaternion()
+  let W = 1, H = 1, turned = false, resetting = false, picked = null, visible = true, queued = false, last = 0
+  const q = new T.Quaternion(), qa = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1), user = new T.Quaternion(), REST = new T.Quaternion(), along = new T.Vector3()
+  const turn = (x, y) => { resetting = false; if (!turned) { turned = true; onTurn?.(true) } user.premultiply(qa.setFromAxisAngle(Y, x)).premultiply(qa.setFromAxisAngle(X, y)).normalize(); draw() }
   function draw() { if (!queued) { queued = true; requestAnimationFrame(frame) } }
   function resize() { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; draw() }
   let checked = false
   function frame(t) {
     queued = false; if (!visible) { last = 0; return }
     const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t
-    const d = target - now; now = reduced || Math.abs(d) < .0005 ? target : now + Math.sign(d) * Math.min(Math.abs(d), dt / .8)
-    const k = now * now * (3 - 2 * now), v = n => (VIEWS[0][n] + (VIEWS[1][n] - VIEWS[0][n]) * k) * RAD
     if (resetting) { user.slerp(REST, reduced ? 1 : 1 - Math.exp(-7 * dt)); if (user.angleTo(REST) < .002) { user.identity(); resetting = false } }
     step(dt); const e = ease(inAt), px = fit(W, H), m = (a, b) => a + (b - a) * e; shadow.material.opacity = e
-    blend(camera, W, H, e, START, entry, { far: LONG / (2 * Math.tan(FOV / 2 * RAD)) * (H / px), scale: px / LONG, x: W / 2, y: H * .465 })
-    q.copy(user).multiply(qa.setFromAxisAngle(X, m(START.tilt * RAD, v('tilt')))).multiply(qa.setFromAxisAngle(Z, m(START.spin * RAD, v('spin')))).multiply(qa.setFromAxisAngle(X, v('flip') * e)) // turns over its long edge
+    blend(camera, W, H, e, START, entry, { far: LONG / (2 * Math.tan(FOV / 2 * RAD)) * (H / px), scale: px / LONG, x: W * .73, y: H / 2 })
+    q.copy(user).multiply(qa.setFromAxisAngle(X, m(START.tilt, VIEW.tilt) * RAD)).multiply(qa.setFromAxisAngle(Z, m(START.spin, VIEW.spin) * RAD))
+    along.copy(X).applyQuaternion(q); shadow.rotation.z = Math.atan2(along.y, along.x); shadow.scale.x = Math.max(.4, Math.hypot(along.x, along.y)) // the shadow follows the card's long side
     rig.quaternion.copy(q); renderer.render(scene, camera)
     for (let i = 0; i < 3 && checked && !solid(); i++) renderer.render(scene, camera) // the driver dropped some parts: draw this frame again before it's shown
-    if (now !== target || resetting || inAt !== inTo) draw(); else last = 0
+    if (resetting || inAt !== inTo) draw(); else last = 0
     landed()
   }
 
@@ -63,14 +63,15 @@ export async function createCard(canvas, { onPick, entry }) {
   canvas.addEventListener('pointermove', e => {
     if (!down) { if (e.pointerType === 'mouse') canvas.classList.toggle('over-part', !!hitAt(e)); return }
     if (e.pointerId !== down.id) return
-    const dx = e.clientX - down.x, dy = e.clientY - down.y, rate = 4 / fit(W, H)
+    const dx = e.clientX - down.x, dy = e.clientY - down.y, rate = 3.2 / fit(W, H)
     if (!down.moved) { if (Math.hypot(dx, dy) <= 5) return; down.moved = true; resetting = false; canvas.classList.add('dragging') }
     down.x = e.clientX; down.y = e.clientY
-    user.premultiply(qa.setFromAxisAngle(Y, dx * rate)).premultiply(qa.setFromAxisAngle(X, dy * rate)).normalize(); draw()
+    turn(dx * rate, dy * rate)
   })
   const up = e => { if (e.pointerId !== down?.id) return; if (!down.moved && e.type === 'pointerup') pick(hitAt(e)); down = null; canvas.classList.remove('dragging') }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
-  canvas.addEventListener('dblclick', () => { resetting = true; draw() })
+  canvas.addEventListener('dblclick', () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() })
+  canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); turn(k[0] * 15 * RAD, k[1] * 15 * RAD) } })
   new ResizeObserver(resize).observe(canvas)
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw() }).observe(canvas)
   resize(); await renderer.compileAsync(scene, camera)
@@ -84,9 +85,9 @@ export async function createCard(canvas, { onPick, entry }) {
     frame(performance.now()); good = solid() ? good + 1 : 0; const t = performance.now() - t0; (t > 600 && good > 20) || t > 8000 ? ok() : requestAnimationFrame(warm) }; warm() })
   for (let ms = 300; ms <= 6000; ms += 300) setTimeout(draw, ms)
   checked = true
-  return { view(i) { target = i; resetting = true; draw() }, pick,
+  return { pick, home() { turned = false; resetting = true; draw() }, // back to its first view
     // draws every frame while on() is true, until the big parts have shown up in `need` frames running
     async warm(on = () => true, need = 6, most = 400) { const t0 = performance.now(); let good = 0; while (on() && good < need && performance.now() - t0 < most) { await new Promise(requestAnimationFrame); frame(performance.now()); good = solid() ? good + 1 : 0 } },
-    enter(to) { inTo = to; resetting = true; return new Promise(ok => { arrived = ok; draw() }) },
+    enter(to, atOnce) { inTo = to; if (atOnce) inAt = to; resetting = true; return new Promise(ok => { arrived = ok; draw() }) },
   }
 }

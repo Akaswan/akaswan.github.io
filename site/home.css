@@ -29,10 +29,10 @@
 
 /* second screen: work and contact share exactly one window, the same height as the first */
 .last{height:100vh;min-height:680px;display:grid;grid-template-rows:1fr auto}
-.work{display:grid;min-height:0;padding:min(6vh,88px) 0 min(2vh,28px)}
+.work{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;padding:min(6vh,88px) 0 min(2vh,28px)}
 .work .wrap{width:100%;margin-block:0;display:grid;grid-template-rows:auto repeat(3,minmax(max-content,1fr))}
 .work h2{font-size:min(3.7vw,7vh,76px);margin-bottom:min(4vh,48px)}
-.work article{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:4vw;align-content:center;padding:min(1.2vh,14px) 0;border-top:3px solid var(--navy);font-size:clamp(16px,min(1.28vw,2.2vh),24px);line-height:1.42}
+.work article{display:grid;grid-template-columns:.9fr .95fr 1.75fr;gap:3.4vw;align-content:center;padding:min(1.2vh,14px) 0;border-top:3px solid var(--navy);font-size:clamp(16px,min(1.28vw,2.2vh),24px);line-height:1.42}
 .work h3{font-size:clamp(22px,min(1.9vw,3.4vh),38px)}
 .role{color:var(--soft)}
 .contact{background:var(--maize);padding:min(6vh,88px) 0}

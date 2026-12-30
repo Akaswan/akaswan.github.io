@@ -1,6 +1,6 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createBoard } from './board.js?v=4'
-export async function setup(root, entry) {
+import { createBoard } from './board.js?v=34'
+export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)]
 // photo and render, one frame
 const cmp = $('.compare'), range = $('.compare input')
@@ -11,12 +11,12 @@ cmp.addEventListener('pointermove', e => { if (cmp.hasPointerCapture(e.pointerId
 range.addEventListener('input', () => set(+range.value)); set(+range.value)
 
 // the live board
-const canvas = $('#board'), card = $('#part'), views = $$('.views button')
+const canvas = $('#board'), card = $('#part'), hint = $('#turn b'), tip = $('#turn')
 const show = (name, info) => { card.hidden = !info; if (info) { $('#part-name').textContent = info[0]; $('#part-meta').textContent = info[1]; $('#part-role').textContent = info[2] } }
-return createBoard(canvas, { onPick: show, entry }).then(b => {
-  if (!entry) canvas.classList.add('ready')
-  views.forEach((x, i) => x.addEventListener('click', () => { views.forEach(y => y.setAttribute('aria-pressed', y === x)); b.pick(null); b.view(i) }))
+const turned = on => { tip.classList.toggle('done', on); hint.textContent = on ? 'Double-click to put it back' : 'Drag to turn it' }
+return createBoard(canvas, { onPick: show, onTurn: turned, entry, landed }).then(b => {
+  if (!entry || landed) canvas.classList.add('ready')
   $('#part-close').addEventListener('click', () => b.pick(null)); addEventListener('keydown', e => { if (e.key === 'Escape') b.pick(null) })
-  return { ...b, show: on => canvas.classList.toggle('ready', on), reset() { b.pick(null); views[0].click() } }
+  return { ...b, show: on => canvas.classList.toggle('ready', on), reset() { b.pick(null); b.home(); turned(false) } }
 })
 }

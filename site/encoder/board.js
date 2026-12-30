@@ -2,7 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { PARTS } from './parts.js'
-import { blend, ease, GLIDE } from '/transitions/place.js?v=4'
+import { blend, ease, GLIDE } from '/transitions/place.js?v=34'
 
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 const smooth = t => t * t * (3 - 2 * t)
@@ -10,7 +10,7 @@ const smooth = t => t * t * (3 - 2 * t)
 const POSES = [{ tilt: -34, flip: 0, spin: -20, zoom: 1, shadow: 1 }, { tilt: -30, flip: 180, spin: 18, zoom: 1, shadow: 1 }]
 const KEYS = Object.keys(POSES[0])
 
-export async function createBoard(canvas, { onPick, entry }) {
+export async function createBoard(canvas, { onPick, onTurn, entry, landed: here }) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.35
@@ -82,9 +82,11 @@ export async function createBoard(canvas, { onPick, entry }) {
   const user = new T.Quaternion(), REST = new T.Quaternion()
   const pose = {}, START = { tilt: 0, spin: 0, far: 116, span: 38.1, x: 0, y: 0, light: 1.05, glare: 62 }
   // On the homepage the model waits where its picture is (START) and enter(1) moves it to its place on the page, over GLIDE seconds.
-  let inAt = entry ? 0 : 1, inTo = inAt, arrived = null
+  let inAt = entry && !here ? 0 : 1, inTo = inAt, arrived = null
   const step = dt => { if (inAt !== inTo) inAt = reduced ? inTo : inTo ? Math.min(1, inAt + dt / GLIDE) : Math.max(0, inAt - dt / GLIDE) }
   const landed = () => { if (inAt === inTo && arrived) { arrived(); arrived = null } }
+  let turned = false
+  const turn = (x, y) => { resetting = false; if (!turned) { turned = true; onTurn?.(true) } user.premultiply(qa.setFromAxisAngle(Y, x)).premultiply(qa.setFromAxisAngle(X, y)).normalize(); draw() }
   function draw() { if (!queued) { queued = true; requestAnimationFrame(frame) } }
   let checked = false
   function frame(t) {
@@ -120,16 +122,16 @@ export async function createBoard(canvas, { onPick, entry }) {
   let down = null
   canvas.addEventListener('pointerdown', e => { if (down) return; down = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId) })
   canvas.addEventListener('pointermove', e => {
-    if (!down) { if (e.pointerType === 'mouse') canvas.classList.toggle('over-part', !!hitAt(e)); return }
-    if (e.pointerId !== down.id) return
+    if (e.pointerId !== down?.id) return
     const dx = e.clientX - down.x, dy = e.clientY - down.y
     if (!down.moved) { if (Math.hypot(dx, dy) <= 5) return; down.moved = true; resetting = false; canvas.classList.add('dragging') }
     down.x = e.clientX; down.y = e.clientY
-    user.premultiply(qa.setFromAxisAngle(Y, dx * turnRate)).premultiply(qa.setFromAxisAngle(X, dy * turnRate)).normalize(); draw()
+    turn(dx * turnRate, dy * turnRate)
   })
   const up = e => { if (e.pointerId !== down?.id) return; if (!down.moved && e.type === 'pointerup') pick(hitAt(e)); down = null; canvas.classList.remove('dragging') }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
-  canvas.addEventListener('dblclick', () => { resetting = true; draw() })
+  canvas.addEventListener('dblclick', () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() })
+  canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); turn(k[0] * 15 * RAD, k[1] * 15 * RAD) } })
   new ResizeObserver(resize).observe(canvas)
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw() }).observe(canvas)
   resize(); await renderer.compileAsync(scene, camera); queued = false
@@ -153,10 +155,11 @@ export async function createBoard(canvas, { onPick, entry }) {
 
   checked = true
   return {
-    view(i) { target = i; resetting = true; draw() },
+    home() { turned = false; resetting = true; draw() }, // back to its first view
+
     pick,
     // draws every frame while on() is true, until the big parts have shown up in `need` frames running
     async warm(on = () => true, need = 6, most = 400) { const t0 = performance.now(); let good = 0; while (on() && good < need && performance.now() - t0 < most) { await new Promise(requestAnimationFrame); frame(performance.now()); good = solid() ? good + 1 : 0 } },
-    enter(to) { inTo = to; resetting = true; return new Promise(ok => { arrived = ok; draw() }) },
+    enter(to, atOnce) { inTo = to; if (atOnce) inAt = to; resetting = true; return new Promise(ok => { arrived = ok; draw() }) },
   }
 }

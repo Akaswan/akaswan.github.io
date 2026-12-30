@@ -2,15 +2,19 @@
 <title>Wi-Fi mesh for robots | Ariel Kaswan</title><meta name="description" content="A four-router batman-adv mesh for multi-robot experiments in Michigan's DASC Lab, and a map of how well it works, measured over a 625 m drive.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/mesh-data.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="/shared/site.css?v=2"><link rel="stylesheet" href="/mesh/page.css?v=4"><script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script></head><body>
+<link rel="stylesheet" href="/shared/site.css?v=2"><link rel="stylesheet" href="/mesh/page.css?v=34"><link rel="stylesheet" id="transitions-css" href="/transitions/transitions.css?v=34"><script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="name" href="/">Ariel Kaswan</a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#work">Work &amp; contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
 <main id="main">
 <section class="hero"><div class="wrap">
   <div class="intro">
     <h1>Wi-Fi mesh for robots</h1>
-    <p>I set up a four-router network for robot experiments, then helped map it by driving a cart 625&nbsp;m around the building.</p>
-    <p class="role">DASC Lab, University of Michigan<br>OpenWrt, batman-adv</p>
+    <p>I work in the DASC Lab at Michigan, which researches safe and resilient control for autonomous robots. My group wants rovers and drones to run experiments together over their own network, so I set up a mesh network with four routers.</p>
+    <p>I ran this experiment to characterize the network so we can recreate it in simulation. I drove a cart 625&nbsp;m around the building and logged the connection to each router.</p>
+    <dl class="facts">
+      <div><dt>OpenWrt</dt><dd>The open-source software running on the routers</dd></div>
+      <div><dt>batman-adv</dt><dd>The routing protocol. It determines whether data goes directly to its destination or is relayed through other routers</dd></div>
+    </dl>
   </div>
   <div class="explore">
     <div class="ctl">
@@ -23,15 +27,27 @@
   </div>
 </div></section>
 
-<section class="fix"><div class="wrap">
-  <h2>I found why one link was slow, and fixed it</h2>
-  <div class="speed" role="img" aria-label="Link speed on one scale. Before: 1 to 45 kbps, a sliver. After: 15 to 18 Mbps.">
-    <b>Before</b><div class="bar"><i style="width:.25%"></i><span>1–45 kbps</span></div>
-    <b>After</b><div class="bar"><i style="width:83.33%"><em>15–18 Mbps</em></i><i class="to" style="width:16.67%"></i></div>
+<section class="guide" aria-labelledby="h-guide"><div class="wrap">
+  <div class="doc">
+    <h2 id="h-guide">Setup guide for the lab</h2>
+    <p>I documented the full setup procedure so the lab can rebuild or extend the network without repeating the debugging.</p>
+    <ol>
+      <li><b>Flash</b><span>Replace each router’s original firmware with OpenWrt</span></li>
+      <li><b>Install</b><span>Add batman-adv and support for mesh Wi-Fi</span></li>
+      <li><b>Configure</b><span>Create the mesh and make batman-adv the only layer routing traffic</span></li>
+      <li><b>Troubleshoot</b><span>Identify and fix the problems I ran into during setup</span></li>
+    </ol>
   </div>
-  <p class="note">Two layers of the network were both forwarding traffic. I turned one off, then wrote the lab’s setup guide.</p>
-</div>
-</section>
+  <div class="issue">
+    <h3>Example issue: strong signal, slow link</h3>
+    <p>One router had a strong signal but was passing almost no data. It was on a mismatched channel, and its built-in mesh forwarding was running alongside batman-adv. I corrected both settings.</p>
+    <table>
+      <thead><tr><td></td><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+      <tbody><tr><th scope="row">Throughput</th><td>1–45 kbps</td><td>15–18 Mbps</td></tr>
+      <tr><th scope="row">Ping</th><td>Spikes over 100 ms</td><td>Mostly 15–30 ms</td></tr></tbody>
+    </table>
+  </div>
+</div></section>
 
 <section class="scan"><img src="/assets/floor-scan.webp" width="1400" height="684" loading="lazy" alt="Rough 3D reconstruction of a hallway with tables along the left"><p>The building in 3D, rebuilt from the cart’s depth camera</p></section>
 </main>
@@ -41,4 +57,4 @@
 <a href="/power/"><b>Power boards</b>7 V supplies for a Mars rover</a>
 <a href="/scholr/"><b>Scholr</b>Plans work around due dates</a>
 </nav><div class="end"><p>Looking for a hardware internship for summer 2027</p><div><a href="mailto:akaswan06@gmail.com">akaswan06@gmail.com</a><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></div></div></div></footer>
-<script type="module" src="/transitions/boot.js?v=4" data-page="mesh"></script></body></html>
+<script type="module" src="/transitions/boot.js?v=34" data-page="mesh"></script></body></html>

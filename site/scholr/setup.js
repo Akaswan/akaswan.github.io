@@ -1,8 +1,8 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { growApp } from './grow.js?v=4'
-export async function setup(root, entry) {
+import { growApp } from './grow.js?v=34'
+export async function setup(root, entry, landed) { // landed: it starts in its place on the page
   const $ = id => root.querySelector('#' + id), demo = $('demo'), screen = $('screen'), still = screen.querySelector('img'), state = $('state'), full = $('full')
-  const SRC = '/scholr-demo/index.html#/calendar'
+  const SRC = '/scholr-demo/index.html?v=4#/calendar'
   let frame, run = 0
 
   // The sample week runs Monday to Saturday, so at the weekend open the whole week instead of the next five days.
@@ -32,28 +32,27 @@ export async function setup(root, entry) {
     tick()
   }
 
-  // The wheel scrolls this page until the visitor clicks inside the demo, then it scrolls the calendar.
+  // Scale the app down when its window is narrower than its toolbar needs, which is more with the sidebar open
+  const size = () => { let open = false; try { open = localStorage['sidebar-collapsed'] !== 'true' } catch {} screen.style.setProperty('--z', Math.min(1, screen.clientWidth / (open ? 1080 : 900)) || 1) }
+  new ResizeObserver(size).observe(screen); size()
+
+  // The wheel scrolls the calendar, then the page once the calendar reaches its end
   const settle = doc => {
-    const css = doc.createElement('style'), root = doc.documentElement
-    css.textContent = 'html:not(.in-use) .calendar-scroll{overflow:hidden!important;overscroll-behavior:auto!important}'
-    doc.head.append(css)
-    const use = on => root.classList.toggle('in-use', on || !!document.fullscreenElement)
-    doc.addEventListener('pointerdown', () => use(true), true)
-    doc.addEventListener('focusin', () => use(true))
-    frame.addEventListener('mouseleave', () => use(false))
-    document.addEventListener('fullscreenchange', () => use(false))
+    const css = doc.createElement('style'); css.textContent = '.calendar-scroll{overscroll-behavior:auto!important}'; doc.head.append(css)
+    doc.addEventListener('click', () => setTimeout(size, 30)) // the sidebar may have opened or closed
+    size()
   }
 
   // Scholr's own seed script fills in the sample week; running it here first lets the view be set before the app opens.
   const start = () => {
-    const seed = document.createElement('script'); seed.src = '/scholr-demo/seed.js'
-    seed.onload = seed.onerror = () => { weekend(); show(); seed.remove() }
+    const seed = document.createElement('script'); seed.src = '/scholr-demo/seed.js?v=4'
+    seed.onload = seed.onerror = () => { weekend(); try { if (!localStorage['scholr-demo-narrow']) localStorage['sidebar-collapsed'] = localStorage['scholr-demo-narrow'] = 'true' } catch {} show(); seed.remove() } // the narrow sidebar leaves more room for the week
     document.head.append(seed)
   }
 
   $('reset').onclick = () => {
     run++; frame?.remove(); frame = null
-    try { localStorage.removeItem('scholr-storage'); localStorage.removeItem('scholr-demo-week') } catch {}
+    try { localStorage.removeItem('scholr-storage'); localStorage.removeItem('scholr-demo-week-3') } catch {}
     start()
   }
 
@@ -64,8 +63,8 @@ export async function setup(root, entry) {
       if (document.fullscreenElement) document.exitFullscreen()
       else demo.requestFullscreen().catch(() => window.open(full.href, '_blank', 'noopener'))
     }
-    document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen' })
+    document.addEventListener('fullscreenchange', () => { size() })
   }
   start()
-  if (entry) return growApp(root, entry)
+  if (entry) return growApp(root, entry, landed)
 }
