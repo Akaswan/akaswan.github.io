@@ -1,0 +1,15 @@
+body{background:#fff}
+.title{display:grid;grid-template-columns:1fr minmax(0,30em);gap:48px;align-items:end}
+
+.hero{background:var(--maize)}
+.hero .wrap{width:100%;min-height:calc(100vh - 84px);display:flex;flex-direction:column;justify-content:space-between;padding-top:clamp(20px,5.5vh,72px);padding-bottom:clamp(40px,7vh,80px)}
+.hero h1{white-space:nowrap}
+.hero .title{grid-template-columns:auto minmax(0,23em);justify-content:space-between}
+.board{width:min(100%,1360px);height:auto;margin:clamp(20px,4vh,60px) auto;filter:drop-shadow(0 16px 0 #d9a512)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.roles>div{border-top:3px solid var(--navy);padding-top:16px;position:relative}
+/* ties the photo to the board it shows */
+.roles .shown::before{content:"";position:absolute;left:50%;bottom:100%;width:3px;height:clamp(24px,4vh,52px);background:var(--navy)}
+.roles h2{font-size:clamp(28px,2.35vw,44px);margin-bottom:8px}
+.roles p{max-width:25em}
+

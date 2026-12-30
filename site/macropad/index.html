@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3×3 macropad | Ariel Kaswan</title><meta name="description" content="A nine-key macropad with a knob and a display, built around an RP2040. The schematic is done; the case and board are in progress.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc91f'/%3E%3Cpath d='M7 25 16 6l9 19M11 18h10' fill='none' stroke='%23001f42' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/shared/site.css"><link rel="stylesheet" href="page.css"><script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="/">Ariel Kaswan</a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#work">Work</a><a href="/#contact">Contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
+<main id="main">
+<section class="intro">
+  <img class="still" src="still.webp" width="1500" height="1500" fetchpriority="high" alt="">
+  <canvas id="pad" role="img" aria-label="3D model of the macropad. Drag to turn it."></canvas>
+  <div class="about">
+    <h1>3×3 macropad</h1>
+    <p>A personal project: nine keys, a knob and a display. I’m designing the board and the case.</p>
+    <dl class="facts">
+      <div><dt>Microcontroller</dt><dd>RP2040, 4 MB flash</dd></div>
+      <div><dt>Display</dt><dd>1.3 inch OLED, 128 × 64</dd></div>
+      <div><dt>Connection</dt><dd>USB-C</dd></div>
+      <div><dt>Status</dt><dd>Schematic done, case and board in progress</dd></div>
+    </dl>
+    <div class="views" role="group" aria-label="View of the macropad"><button type="button" aria-pressed="true">Together</button><button type="button" aria-pressed="false">Apart</button><button type="button" aria-pressed="false">Board</button><span>Drag it or click a part</span></div>
+  </div>
+  <aside class="part" id="part" aria-live="polite" hidden><button type="button" id="part-close" aria-label="Close part details"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <h2 id="part-name" style="font-size:24px"></h2><p id="part-meta"></p><p id="part-role"></p></aside>
+</section>
+
+<section class="sheets" id="schematic"><div class="wrap">
+<h2>The schematic</h2>
+<div class="tabs" role="tablist" aria-label="Schematic sheets"></div>
+<article id="s-matrix" data-tab="Keys"><button class="sheet"><img src="/assets/schematic/matrix.webp" width="1840" height="885" alt="Altium schematic of the 3 by 3 switch matrix: S1 to S9, each in series with a 1N4148W-TP diode, between COL0 to COL2 and ROW0 to ROW2"></button></article>
+<article id="s-pins" data-tab="RP2040 pins"><button class="sheet"><img src="/assets/schematic/mcu-closeup.webp" width="2094" height="1274" loading="lazy" alt="Altium schematic close-up of the RP2040, part SC0914(7), with the net on each of its 57 pins"></button></article>
+<article id="s-mcu" data-tab="Flash, crystal, power"><button class="sheet"><img src="/assets/schematic/mcu.webp" width="1752" height="1382" loading="lazy" alt="Full Altium MCU sheet: RP2040, decoupling capacitors, W25Q32JVSSIQ flash, ABM8-272-T3 crystal and two push buttons"></button></article>
+<article id="s-usb" data-tab="USB-C"><button class="sheet"><img src="/assets/schematic/usb.webp" width="2052" height="975" loading="lazy" alt="Altium schematic of the USB4105-GF-A USB-C connector, USBLC6-2SC6 ESD protection and AP2112K-3.3TRG1 regulator"></button></article>
+<article id="s-io" data-tab="Knob and display"><button class="sheet"><img src="/assets/schematic/io.webp" width="2080" height="495" loading="lazy" alt="Altium schematic of the PEC11R-4215F-S0024 rotary encoder and the Adafruit 1.3 inch 128 by 64 OLED"></button></article>
+</div></section>
+<dialog id="big" aria-label="Schematic at full size"><div class="bar"><b id="bt"></b><span>Scroll or drag to move around</span><button class="btn" id="bz">Fit to screen</button><button class="btn" id="bx">Close</button></div><div class="pan" tabindex="0"></div></dialog>
+</main>
+<footer class="foot"><div class="wrap"><nav class="more" aria-label="Other projects">
+<a href="/encoder/"><b>Encoder board</b>Joint angles for a Mars rover</a>
+<a href="/mesh/"><b>Wi-Fi mesh</b>A network for robots</a>
+<a href="/power/"><b>Power boards</b>12 V and 7 V for the rover</a>
+<a href="/scholr/"><b>Scholr</b>A calendar that plans work</a>
+</nav><div class="end"><p>Looking for a hardware internship for summer 2027</p><div><a href="mailto:akaswan06@gmail.com">akaswan06@gmail.com</a><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></div></div></div></footer>
+<script type="module" src="page.js"></script></body></html>

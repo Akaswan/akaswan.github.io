@@ -1,0 +1,77 @@
+/* first screen: who, what, picture, projects */
+.hero{position:relative;height:100vh;min-height:680px;max-height:1200px;background:var(--maize);overflow:hidden}
+/* the whole photo, uncropped, centered between the top bar and the project links */
+.me{--s:min(41.5vw,100vh - 84px - 176px,900px);position:absolute;right:var(--gut);top:calc((100% + 84px - 116px)/2);transform:translateY(-50%);width:var(--s);height:var(--s);border-radius:14px}
+.hero-copy{position:absolute;z-index:2;left:var(--gut);top:calc((100% + 84px - 116px)/2);transform:translateY(-50%)}
+.hero h1{font-size:min(5.5vw,10.6vh,108px)}
+.hero-copy p{max-width:26em;margin-top:min(26px,2.8vh)}
+.hero-copy .want{max-width:none;font-weight:700;margin-top:12px}
+.hero-copy .acts{margin-top:min(28px,3vh)}
+.hero-copy .also{display:flex;gap:24px;margin-top:min(20px,2.2vh);font-weight:600}
+.also a{text-underline-offset:5px}
+.index{position:absolute;z-index:2;left:var(--gut);right:var(--gut);bottom:26px;display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.index a{text-decoration:none;font-size:15px;line-height:1.35;padding-top:12px;border-top:3px solid var(--navy);transition:border-width .15s,padding .15s}
+.index b{display:block;font-size:19px;font-weight:750;letter-spacing:-.01em}
+.index a:hover{border-top-width:9px;padding-top:6px}
+
+.copy p{margin:22px 0;max-width:32em}.copy .btn{margin-top:6px}
+.split{display:grid;align-items:center}
+
+/* the encoder board: one screen, one picture */
+.enc{position:relative;min-height:100vh;background:var(--maize);display:grid;grid-template-columns:min(35vw,620px) 1fr;align-items:center;gap:3vw;padding-left:var(--gut);overflow:hidden}
+/* .board marks where the 3D board sits; the canvas itself covers the whole section */
+.board{grid-column:2;grid-row:1;justify-self:center;width:min(100%,112vh);aspect-ratio:2001/1641}
+.board img{width:100%;height:auto}
+.enc .copy{position:relative;z-index:1;grid-row:1}
+#enc-gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}.enc.live #enc-gl{opacity:1}
+
+/* the macropad, same layout as the encoder */
+.macro{position:relative;min-height:100vh;background:var(--sky);display:grid;grid-template-columns:min(35vw,620px) 1fr;align-items:center;gap:3vw;padding-left:var(--gut);overflow:hidden}
+.pad{grid-column:2;grid-row:1;justify-self:center;width:min(100%,100vh);height:100vh;display:grid;place-items:center}
+.pad img{max-height:90vh;width:auto}
+.macro .copy{position:relative;z-index:1;grid-row:1}
+#pad-gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}.macro.live #pad-gl{opacity:1}
+
+/* the 3D map: one screen, scrolls with the page */
+.stage{position:relative;height:100vh;background:var(--navy)}
+.view{position:relative;height:100vh;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}#gl.grab{cursor:grabbing}
+.stage>section{position:absolute;left:0;right:0;pointer-events:none}.stage>section a,.stage>section button{pointer-events:auto}
+.anchor{position:absolute;top:0}
+.mesh{top:0;height:100vh;color:#fff}
+.hold{position:relative;height:100vh}
+.hold .copy{position:absolute;left:var(--gut);width:min(35vw,620px);top:50%;transform:translateY(-50%)}
+.still{display:none}
+.panel{position:absolute;right:var(--gut);bottom:36px;width:min(52vw,860px);display:grid;grid-template-columns:auto 1fr;gap:14px 28px;align-items:center;font-size:16px}
+.switch{display:flex;gap:8px;align-items:center;font-weight:600}.switch span{white-space:nowrap;margin-right:6px}
+.switch button{font:inherit;font-weight:750;font-size:18px;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:none;color:#fff;cursor:pointer;transition:background-color .15s,color .15s}
+.switch button:hover{background:#ffffff2e}.switch button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.key{display:flex;grid-column:1/-1;grid-row:2;gap:18px;white-space:nowrap}.key i{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-1px;background:#8fc3f5}.key .r{background:var(--maize)}
+
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0}
+.pins i{position:absolute;left:0;top:0;width:34px;height:34px;margin:-34px 0 0 -17px;border-radius:50%;display:grid;place-items:center;font:750 16px/1 Mona,sans-serif;background:var(--navy);color:#fff;border:2px solid #fff}
+.pins i.on{background:#fff;color:var(--navy)}
+.tip{position:absolute;left:0;top:0;background:#fff;color:var(--navy);font-size:15px;line-height:1.35;padding:8px 12px;border-radius:8px;pointer-events:none;opacity:0;white-space:nowrap}
+
+
+.power{background:var(--sky);padding:clamp(72px,6vw,110px) 0}
+.power img{width:min(100%,1200px);height:auto;margin:0 auto;filter:drop-shadow(0 26px 22px #001f4259)}
+.power .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:6vw;margin-top:clamp(40px,3.6vw,64px)}
+.power p{margin-bottom:28px}
+.scholr{background:var(--pale);padding:clamp(72px,6vw,110px) 0;overflow:hidden}
+.scholr .split{grid-template-columns:1.45fr .8fr;gap:6vw}
+.shot{margin-left:calc(var(--gut)*-1);display:block}
+.shot img{width:100%;height:auto;border-radius:0 14px 14px 0;box-shadow:0 30px 60px -20px #001f4259}
+.work{padding:clamp(72px,6vw,110px) 0}
+.work h2{margin-bottom:40px}
+.work article{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:4vw;padding:24px 0;border-top:3px solid var(--navy)}
+.role{color:var(--soft)}
+.contact{background:var(--maize);padding:clamp(72px,6vw,110px) 0}
+.contact .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:6vw;align-items:center}
+.contact h2{font-size:clamp(48px,4.6vw,88px)}
+.mail{display:inline-block;margin-bottom:30px;font-size:clamp(24px,2vw,36px);font-weight:650;text-underline-offset:6px;text-decoration-thickness:3px}
+.mail:hover{text-decoration-thickness:6px}
+
+/* no WebGL or no script: pictures stand in for the 3D */
+.no-gl .view{display:none}.no-gl .stage{height:auto}.no-gl .stage>section{position:relative;top:0;height:100vh}.no-gl .mesh{background:var(--navy)}
+.no-gl .switch,.no-gl .key{display:none}.no-gl .still{display:block;position:absolute;right:var(--gut);top:50%;transform:translateY(-50%);width:46vw}

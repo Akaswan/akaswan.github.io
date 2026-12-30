@@ -1,0 +1,33 @@
+/* one screen: the live board beside the facts. Under it, the render and the photo in one frame */
+.top{position:relative;z-index:3}
+.intro{position:relative;height:calc(100vh - 84px);min-height:600px;max-height:1080px;background:var(--maize);overflow:hidden;container-type:size}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .3s}
+.intro canvas.ready{opacity:1}.intro canvas.over-part{cursor:pointer}.intro canvas.dragging{cursor:grabbing}
+/* the board's first view, shown until the 3D is ready; sized the same way as fit() in board.js */
+.still{--b:min(41cqw,71cqh);position:absolute;left:72.5%;top:50%;translate:-50% -50%;width:calc(1.5*var(--b));max-width:none;height:auto;transition:opacity .2s .3s}
+.intro:has(canvas.ready) .still{opacity:0}
+.about{position:absolute;z-index:1;left:var(--gut);top:50%;translate:0 -50%;width:min(39vw,720px);pointer-events:none}.about a,.about button{pointer-events:auto}
+.about h1{font-size:min(4.7vw,9.4vh,92px)}
+.about>p{margin-top:min(24px,2.6vh);max-width:27em}
+.facts{margin-top:min(30px,3.2vh);border-top:3px solid var(--navy);font-size:.94em}
+.facts div{display:grid;grid-template-columns:8.6em 1fr;padding:min(9px,1vh) 0;border-bottom:1px solid #001f4240}
+.facts dt{font-weight:700}.facts dd{margin:0}
+.views{display:flex;align-items:center;gap:10px;margin-top:min(28px,3vh)}
+.views button{font:650 17px/1 Mona,sans-serif;color:var(--navy);background:none;border:2px solid var(--navy);border-radius:99px;padding:12px 20px;cursor:pointer}
+.views button:hover{background:#fff}.views button[aria-pressed=true]{background:var(--navy);color:#fff}
+.views span{font-size:16px;margin-left:8px}
+.part{position:absolute;right:var(--gut);bottom:24px;z-index:6;width:440px;background:var(--navy);color:#fff;border-radius:14px;padding:18px 60px 20px 22px}
+.part[hidden]{display:none}.part p{font-size:16px;line-height:1.45;margin-top:6px}#part-meta{color:var(--maize);font-weight:650}
+#part-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}
+
+.real{background:var(--sky);padding:clamp(64px,5.4vw,100px) 0}
+.real .wrap{display:grid;grid-template-columns:1fr auto;gap:6vw;align-items:center}
+.real p{margin-top:22px;max-width:24em}.real .hint{font-size:16px}
+.compare{--x:50%;position:relative;width:min(48vw,76vh,900px);aspect-ratio:1;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.compare img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.compare .a{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.compare .b{clip-path:inset(0 0 0 var(--x))}
+.compare i{position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.compare i svg{position:absolute;left:50%;top:50%;translate:-50% -50%;width:52px;height:52px;max-width:none}
+.compare input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.compare:has(input:focus-visible) i svg{outline:3px solid var(--navy);outline-offset:3px;border-radius:50%}
+.sides{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}

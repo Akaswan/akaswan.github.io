@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wi-Fi mesh for robots | Ariel Kaswan</title><meta name="description" content="A four-router batman-adv mesh for multi-robot experiments in Michigan's DASC Lab, and a map of how well it works, measured over a 625 m drive.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc91f'/%3E%3Cpath d='M7 25 16 6l9 19M11 18h10' fill='none' stroke='%23001f42' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/mesh-data.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="/shared/site.css"><link rel="stylesheet" href="page.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="/">Ariel Kaswan</a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#work">Work</a><a href="/#contact">Contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+  <div class="intro">
+    <h1>Wi-Fi mesh for robots</h1>
+    <p>I set up a four-router network for robot experiments, then helped map it by driving a cart 625&nbsp;m around the building.</p>
+    <p class="role">DASC Lab, University of Michigan<br>OpenWrt, batman-adv</p>
+  </div>
+  <div class="explore">
+    <div class="ctl">
+      <div class="nodes" role="group" aria-label="Fixed node"><span>Cart to node</span><button data-node="A" aria-pressed="false">A</button><button data-node="B" aria-pressed="false">B</button><button data-node="C" aria-pressed="true">C</button></div>
+      <div class="views" role="group" aria-label="What the colors show"><button data-view="route" aria-pressed="true">Route</button><button data-view="signal" aria-pressed="false">Signal</button><button data-view="loss" aria-pressed="false">Packet loss</button><button data-view="ms" aria-pressed="false">Latency</button></div>
+    </div>
+    <svg id="map" viewBox="-.5 .5 69.5 43" tabindex="0" role="application" aria-label="Map of the floor. Each square is one metre the cart drove through. Use the arrow keys to move between squares." aria-describedby="say"></svg>
+    <noscript><img src="/assets/mesh-map-on-dark.svg" alt="Map of the floor showing where traffic to node C went direct and where it went through a relay"></noscript>
+    <div class="under"><div id="legend"></div><p id="say" aria-live="polite"></p></div>
+  </div>
+</div></section>
+
+<section class="fix"><div class="wrap">
+  <h2>I found why one link was slow, and fixed it</h2>
+  <div class="speed" role="img" aria-label="Link speed on one scale. Before: 1 to 45 kbps, a sliver. After: 15 to 18 Mbps.">
+    <b>Before</b><div class="bar"><i style="width:.25%"></i><span>1–45 kbps</span></div>
+    <b>After</b><div class="bar"><i style="width:83.33%"><em>15–18 Mbps</em></i><i class="to" style="width:16.67%"></i></div>
+  </div>
+  <p class="note">Two layers of the network were both forwarding traffic. I turned one off, then wrote the lab’s setup guide.</p>
+</div>
+</section>
+
+<section class="scan"><img src="/assets/floor-scan.webp" width="1400" height="684" loading="lazy" alt="Rough 3D reconstruction of a hallway with tables along the left"><p>The building in 3D, rebuilt from the cart’s depth camera</p></section>
+</main>
+<footer class="foot"><div class="wrap"><nav class="more" aria-label="Other projects">
+<a href="/encoder/"><b>Encoder board</b>Joint angles for a Mars rover</a>
+<a href="/macropad/"><b>Macropad</b>Nine keys and a knob</a>
+<a href="/power/"><b>Power boards</b>12 V and 7 V for the rover</a>
+<a href="/scholr/"><b>Scholr</b>A calendar that plans work</a>
+</nav><div class="end"><p>Looking for a hardware internship for summer 2027</p><div><a href="mailto:akaswan06@gmail.com">akaswan06@gmail.com</a><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></div></div></div></footer>
+<script src="page.js"></script></body></html>
