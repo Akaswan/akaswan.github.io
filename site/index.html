@@ -29,7 +29,7 @@
     <a href="/encoder/"><b>Encoder board</b>Joint angles for a Mars rover</a>
     <a href="/macropad/"><b>Macropad</b>Nine keys and a knob</a>
     <a href="/mesh/"><b>Wi-Fi mesh</b>A network for robots</a>
-    <a href="/power/"><b>Power boards</b>12 V and 7 V for the rover</a>
+    <a href="/power/"><b>Power boards</b>7 V buck converters for the rover</a>
     <a href="/scholr/"><b>Scholr</b>A calendar that plans work</a>
   </nav>
 </div>
@@ -73,12 +73,11 @@
 </div>
 
 <section class="power" id="power" aria-labelledby="h-pow">
-  <div class="wrap">
-    <img src="/assets/buck.webp" loading="lazy" width="1090" height="270" alt="Photo of the assembled 7 V power board, a long green circuit board with a large inductor in the middle">
-    <div class="cols">
-      <h2 id="h-pow">Rover power boards</h2>
-      <div><p>I designed a 12 V converter’s schematic and assembled this 7 V board, which someone else designed.</p><a class="btn" href="/power/">See the power boards</a></div>
-    </div>
+  <div class="card" id="pow"></div>
+  <canvas id="pow-gl" role="img" aria-label="The 7 V power card in 3D, a long green circuit board with a large inductor in the middle and a fuse and a connector at each end"></canvas>
+  <div class="wrap cols">
+    <h2 id="h-pow">Rover power boards</h2>
+    <div><p>Two 7&nbsp;V converters for Michigan’s Mars rover. I designed the schematic for the science board’s, and soldered this one, which a teammate designed.</p><a class="btn" href="/power/">See the power boards</a></div>
   </div>
 </section>
 
@@ -113,5 +112,6 @@
 <script type="module" src="/stage.js"></script>
 <script type="module" src="/board-live.js"></script>
 <script type="module" src="/macropad-live.js"></script>
+<script type="module" src="/card-live.js"></script>
 </body>
 </html>

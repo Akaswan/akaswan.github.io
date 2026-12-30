@@ -1,0 +1,75 @@
+// The live card on /power/: front and back views, drag to turn, click a part. Same behaviour as the encoder page.
+import * as T from 'three'
+import { loadCard, studio } from '/card3d.js'
+import { PARTS } from './parts.js'
+
+const RAD = Math.PI / 180, LONG = 80.77, FOV = 22
+const VIEWS = [{ tilt: -42, flip: 0, spin: 7 }, { tilt: -30, flip: 180, spin: -7 }]
+export const fit = (w, h) => Math.min(w * .84, h * 1.62, 1560) // card length in pixels; page.css sizes the still picture the same way
+
+export async function createCard(canvas, { onPick }) {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.35
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(FOV, 1, 10, 2000), relight = studio(renderer, scene)
+  scene.environmentRotation.set(Math.PI / 2, 0, 0) // light falls on the side facing you
+  canvas.addEventListener('webglcontextrestored', () => { relight(); draw() })
+  const { model, parts } = await loadCard(), rig = new T.Group(); rig.add(model); model.position.z = .8; scene.add(rig)
+
+  const c = document.createElement('canvas'); c.width = c.height = 128
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(110,60,0,.62)'); gr.addColorStop(.55, 'rgba(110,60,0,.26)'); gr.addColorStop(1, 'rgba(110,60,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+  const shadow = new T.Mesh(new T.PlaneGeometry(118, 40), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); shadow.renderOrder = -1; shadow.position.set(0, -9, -46); scene.add(shadow) // behind the card however it turns
+
+  let W = 1, H = 1, target = 0, now = 0, resetting = false, picked = null, visible = true, queued = false, last = 0
+  const q = new T.Quaternion(), qa = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1), user = new T.Quaternion(), REST = new T.Quaternion()
+  function draw() { if (!queued) { queued = true; requestAnimationFrame(frame) } }
+  function resize() { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.position.z = LONG / (2 * Math.tan(FOV / 2 * RAD)) * (H / fit(W, H)); camera.setViewOffset(W, H, 0, H * .035, W, H); draw() }
+  function frame(t) {
+    queued = false; if (!visible) { last = 0; return }
+    const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t
+    const d = target - now; now = reduced || Math.abs(d) < .0005 ? target : now + Math.sign(d) * Math.min(Math.abs(d), dt / .8)
+    const k = now * now * (3 - 2 * now), v = n => (VIEWS[0][n] + (VIEWS[1][n] - VIEWS[0][n]) * k) * RAD
+    if (resetting) { user.slerp(REST, reduced ? 1 : 1 - Math.exp(-7 * dt)); if (user.angleTo(REST) < .002) { user.identity(); resetting = false } }
+    q.copy(user).multiply(qa.setFromAxisAngle(X, v('tilt'))).multiply(qa.setFromAxisAngle(Z, v('spin'))).multiply(qa.setFromAxisAngle(X, v('flip'))) // turns over its long edge
+    rig.quaternion.copy(q); renderer.render(scene, camera)
+    if (now !== target || resetting) draw(); else last = 0
+  }
+
+  const ray = new T.Raycaster(), hitAt = e => {
+    const r = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), camera)
+    const n = ray.intersectObject(model, true)[0]?.object.userData.part; return PARTS[n] ? n : null
+  }
+  function pick(name) {
+    if (!name && !picked) return
+    if (picked) parts.get(picked).holder.traverse(o => { if (o.userData.base) { o.material.dispose(); o.material = o.userData.base; o.userData.base = null } })
+    picked = name
+    if (picked) parts.get(picked).holder.traverse(o => { if (o.isMesh) { o.userData.base = o.material; o.material = o.material.clone(); o.material.emissive = new T.Color('#2f8cff'); o.material.emissiveIntensity = .55 } })
+    onPick(picked && PARTS[picked]); draw()
+  }
+  let down = null
+  canvas.addEventListener('pointerdown', e => { if (down) return; down = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId) })
+  canvas.addEventListener('pointermove', e => {
+    if (!down) { if (e.pointerType === 'mouse') canvas.classList.toggle('over-part', !!hitAt(e)); return }
+    if (e.pointerId !== down.id) return
+    const dx = e.clientX - down.x, dy = e.clientY - down.y, rate = 4 / fit(W, H)
+    if (!down.moved) { if (Math.hypot(dx, dy) <= 5) return; down.moved = true; resetting = false; canvas.classList.add('dragging') }
+    down.x = e.clientX; down.y = e.clientY
+    user.premultiply(qa.setFromAxisAngle(Y, dx * rate)).premultiply(qa.setFromAxisAngle(X, dy * rate)).normalize(); draw()
+  })
+  const up = e => { if (e.pointerId !== down?.id) return; if (!down.moved && e.type === 'pointerup') pick(hitAt(e)); down = null; canvas.classList.remove('dragging') }
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
+  canvas.addEventListener('dblclick', () => { resetting = true; draw() })
+  new ResizeObserver(resize).observe(canvas)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw() }).observe(canvas)
+  resize(); await renderer.compileAsync(scene, camera)
+  // Some drivers leave holes where parts should be in the first frames: draw behind the still picture until the big parts show, 8 seconds at most
+  const gl = renderer.getContext(), px = new Uint8Array(4), at = new T.Vector3()
+  const solid = () => ['U1', 'L1', 'Q1', 'Q2', 'F1', 'F2'].every(n => {
+    model.localToWorld(parts.get(n).box.getCenter(at)).project(camera)
+    gl.readPixels((at.x + 1) / 2 * gl.drawingBufferWidth, (at.y + 1) / 2 * gl.drawingBufferHeight, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[3] > 200
+  })
+  await new Promise(ok => { const t0 = performance.now(); let good = 0; const warm = () => {
+    frame(performance.now()); good = solid() ? good + 1 : 0; const t = performance.now() - t0; (t > 600 && good > 20) || t > 8000 ? ok() : requestAnimationFrame(warm) }; warm() })
+  for (let ms = 300; ms <= 6000; ms += 300) setTimeout(draw, ms)
+  return { view(i) { target = i; resetting = true; draw() }, pick }
+}

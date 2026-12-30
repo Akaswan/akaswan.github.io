@@ -1,26 +1,69 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rover power boards | Ariel Kaswan</title><meta name="description" content="Buck converters for the Michigan Mars Rover team: I designed a 12 V schematic in Altium, and soldered and assembled a 7 V board designed by someone else.">
+<title>Rover power boards | Ariel Kaswan</title><meta name="description" content="Two 7 V buck converters for the Michigan Mars Rover team: I designed the schematic for the science board’s in Altium, and soldered and assembled the power distribution card, which a teammate designed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc91f'/%3E%3Cpath d='M7 25 16 6l9 19M11 18h10' fill='none' stroke='%23001f42' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/shared/site.css"><link rel="stylesheet" href="page.css"></head><body>
+<link rel="preload" as="image" href="still.webp"><link rel="stylesheet" href="/shared/site.css"><link rel="stylesheet" href="page.css">
+<script type="importmap">{"imports":{"three":"/lib/three/three.module.js","three/addons/":"/lib/three/addons/"}}</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="name" href="/">Ariel Kaswan</a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#work">Work</a><a href="/#contact">Contact</a><a class="pill" href="/resume/">Resume</a></nav></header>
 <main id="main">
 
-<section class="hero"><div class="wrap">
-  <div class="title"><h1>Rover power boards</h1>
-  <p>Buck converters for the Michigan Mars Rover team, where I’ve worked on embedded hardware since September 2025.</p></div>
-  <img class="board" src="/assets/buck.webp" width="1090" height="270" alt="Photo of the assembled 7 V buck converter: a long green circuit board with a large black inductor in the middle and a fuse and a two-pin connector at each end">
-  <div class="roles">
-    <div><h2>12 V schematic</h2><p>I designed the schematic for a separate 12&nbsp;V buck converter in Altium.</p></div>
-    <div class="shown"><h2>7 V board</h2><p>The one in the photo. I soldered and assembled it. <b>The design isn’t mine.</b></p></div>
-    <div><h2>Debugging</h2><p>I find power and signal problems on the team’s boards with an oscilloscope.</p></div>
+<section class="hero">
+  <img class="still" src="still.webp" width="1872" height="858" fetchpriority="high" alt="">
+  <canvas id="card" role="img" aria-label="3D model of the 7 V power distribution card, a long green circuit board with a large inductor in the middle and a fuse and a two-pin connector at each end. Drag to turn it."></canvas>
+  <div class="wrap">
+    <div class="title"><h1>Rover power boards</h1>
+    <p>Two 7&nbsp;V buck converters for the Michigan Mars Rover team. I designed the schematic for one and built the other.</p></div>
+    <div class="roles">
+      <div><h2>Science board converter</h2><p>I designed the schematic. Someone else did the layout.</p></div>
+      <div class="shown"><h2>Power distribution card</h2><p>The one shown here. I soldered and assembled it. <b>A teammate designed it.</b></p></div>
+      <div class="model"><div class="views" role="group" aria-label="Side of the card"><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Back</button></div>
+        <p id="hint">Drag the card to turn it, or click a part to see what it does.</p>
+        <div aria-live="polite"><div id="part" hidden><button type="button" id="part-close" aria-label="Close part details"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p><b id="part-name"></b> <span id="part-meta"></span></p><p id="part-role"></p></div></div></div>
+    </div>
   </div>
+</section>
+
+<section class="sci" aria-labelledby="h-sci"><div class="wrap">
+  <div class="title"><h2 id="h-sci">My first rover schematic</h2>
+  <p>I drew this in Altium as a freshman, as my first project on the team. It steps the battery voltage down to 7&nbsp;V for the science board. The board was built and worked well.</p></div>
+  <button type="button" class="sheet"><img src="/assets/schematic/science-7v.webp" width="2600" height="1018" loading="lazy" alt="Altium schematic of the science board’s 7 V buck converter: an LM3150 controller driving two MOSFETs, a 4.7 microhenry inductor, three 22 microfarad output capacitors and a feedback divider. Opens at full size."></button>
+  <dl class="facts">
+    <div><dt>Controller</dt><dd>LM3150, synchronous buck</dd></div>
+    <div><dt>Switches</dt><dd>Two N-channel MOSFETs, 60&nbsp;V and 100&nbsp;V</dd></div>
+    <div><dt>Inductor</dt><dd>4.7&nbsp;µH</dd></div>
+    <div><dt>Output</dt><dd>Three 22&nbsp;µF capacitors</dd></div>
+  </dl>
 </div></section>
 
+<section class="real" aria-labelledby="h-real"><div class="wrap">
+  <div class="title"><h2 id="h-real">The card I soldered</h2><p>Drag across it to compare the real card with the 3D model.</p></div>
+  <div class="compare">
+    <img class="a" src="photo.webp" width="3390" height="930" loading="lazy" draggable="false" alt="Photo of the power distribution card after soldering">
+    <img class="b" src="render.webp" width="3390" height="930" loading="lazy" draggable="false" alt="Render of the same card from the same angle">
+    <i><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#fff"/><path d="M20 18l-8 8 8 8M32 18l8 8-8 8" fill="none" stroke="#001f42" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+    <input type="range" min="0" max="100" value="50" aria-label="How much of the photo to show"></div>
+  <div class="sides" aria-hidden="true"><span>Photo</span><span>Render</span></div>
+</div></section>
+
+<section class="bug on-navy" aria-labelledby="h-bug"><div class="wrap">
+  <div class="story"><h2 id="h-bug">One missing resistor</h2>
+    <p>With a big load resistor connected, several of the team’s power cards had unstable outputs. The 7&nbsp;V card I soldered didn’t.</p>
+    <p>We found one difference: my card didn’t have R2, the resistor that sets the buck controller’s current limit. That pointed to the current limit as the place to look.</p>
+    <p class="note">It didn’t prove the cause, and leaving R2 out isn’t a fix. Without it, the card probably has no working current limit.</p></div>
+  <figure class="pads"><img src="r2.webp" width="960" height="800" loading="lazy" alt="Close-up render of the card as built: the two solder pads marked R2 are empty"><svg viewBox="0 0 960 800" aria-hidden="true"><rect x="350" y="296" width="350" height="156" rx="78" fill="none" stroke="#ffc91f" stroke-width="12"/></svg><figcaption>R2’s empty pads, as on my card (render)</figcaption></figure>
+  <figure class="ilim"><img src="ilim.webp" width="1500" height="1250" loading="lazy" alt="Part of the science board schematic: R4, 2.21 kilohms, connects the controller’s ILIM pin to the switching node between the two MOSFETs"><figcaption>The same resistor on my science board schematic, where it’s called R4</figcaption></figure>
+  <ol>
+    <li><b>Measure</b>While the low-side MOSFET is on, the LM3150 compares the voltage across it with the voltage across this resistor.</li>
+    <li><b>Limit</b>Too much current, and it skips the next on-time and waits for the current to fall.</li>
+    <li><b>Restart</b>If the output sags too far, it shuts down, starts again, and repeats while the fault lasts.</li>
+  </ol>
+</div></section>
+<dialog id="big" aria-label="Science board schematic at full size"><div class="bar"><b>Science board, 7&nbsp;V buck</b><span>Scroll or drag to move around</span><button type="button" class="btn" id="bz">Fit to screen</button><button type="button" class="btn" id="bx">Close</button></div><div class="pan" tabindex="0"><img src="/assets/schematic/science-7v-full.webp" loading="lazy" alt="Science board 7 V buck converter schematic" width="4538" height="1776"></div></dialog>
 </main>
 <footer class="foot"><div class="wrap"><nav class="more" aria-label="Other projects">
 <a href="/encoder/"><b>Encoder board</b>Joint angles for a Mars rover</a>
 <a href="/macropad/"><b>Macropad</b>Nine keys and a knob</a>
 <a href="/mesh/"><b>Wi-Fi mesh</b>A network for robots</a>
 <a href="/scholr/"><b>Scholr</b>A calendar that plans work</a>
-</nav><div class="end"><p>Looking for a hardware internship for summer 2027</p><div><a href="mailto:akaswan06@gmail.com">akaswan06@gmail.com</a><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></div></div></div></footer></body></html>
+</nav><div class="end"><p>Looking for a hardware internship for summer 2027</p><div><a href="mailto:akaswan06@gmail.com">akaswan06@gmail.com</a><a href="https://linkedin.com/in/Ariel029">LinkedIn</a><a href="https://github.com/Akaswan">GitHub</a></div></div></div></footer>
+<script type="module" src="page.js"></script></body></html>
