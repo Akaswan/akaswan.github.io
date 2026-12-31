@@ -1,5 +1,5 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { growApp } from './grow.js?v=35'
+import { growApp } from './grow.js?v=40'
 export async function setup(root, entry, landed) { // landed: it starts in its place on the page
   const $ = id => root.querySelector('#' + id), demo = $('demo'), screen = $('screen'), still = screen.querySelector('img'), state = $('state'), full = $('full')
   const SRC = '/scholr-demo/index.html?v=4#/calendar'

@@ -1,5 +1,5 @@
 // The running Scholr app, waiting at the size and place of its homepage picture. enter(1) grows it into the demo window; the app lays itself out as it goes.
-import { ease, GLIDE } from '/transitions/place.js?v=35'
+import { ease, GLIDE } from '/transitions/place.js?v=40'
 const mix = (a, b, t) => a + (b - a) * t, PW = 1040, PH = 940 // the window size in the picture
 export async function growApp(root, entry, landed) {
   const quick = matchMedia('(prefers-reduced-motion:reduce)').matches, screen = root.querySelector('#screen'), demo = root.querySelector('#demo'), still = screen.querySelector('img')

@@ -12,6 +12,9 @@
 .facts{margin-top:min(30px,3.2vh);border-top:3px solid var(--navy);font-size:.94em}
 .facts div{display:grid;grid-template-columns:8.6em 1fr;padding:min(9px,1vh) 0;border-bottom:1px solid #001f4240}
 .facts dt{font-weight:700}.facts dd{margin:0}
+/* what the model shows: the homepage's buttons */
+.views{margin-top:min(32px,3.4vh);gap:10px;flex-wrap:nowrap}.views[hidden]{display:none}
+.views .btn{font-family:inherit;font-size:clamp(16px,1.25vw,20px);padding:.9em 1.3em;white-space:nowrap}.views .btn[aria-pressed=true]{background:var(--navy);color:#fff}
 /* how to turn it, tucked under the board's low corner */
 .turn{position:absolute;z-index:1;left:57.5%;bottom:min(30px,3.4cqh);translate:-50% 0;display:grid;justify-items:center;text-align:center;pointer-events:none;line-height:1.3}
 .turn svg{width:min(180px,13cqw);height:auto;margin-bottom:4px}.turn b{font-size:clamp(20px,1.6vw,28px);font-weight:750}.turn span{font-size:16px}

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { PARTS } from './parts.js'
-import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=35'
+import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=40'
 
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 const smooth = t => t * t * (3 - 2 * t)

@@ -1,6 +1,6 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createCard } from './card.js?v=35'
-import { sheets } from '/macropad/sheets.js?v=35'
+import { createCard } from './card.js?v=40'
+import { sheets } from '/macropad/sheets.js?v=40'
 export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const $ = s => root.querySelector(s)
 // photo and render, one frame

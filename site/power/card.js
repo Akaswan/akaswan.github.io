@@ -2,8 +2,8 @@
 import * as T from 'three'
 import { loadCard, studio } from '/card3d.js'
 import { PARTS } from './parts.js'
-import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=35'
-import { measure } from '/transitions/place.js?v=35'
+import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=40'
+import { measure } from '/transitions/place.js?v=40'
 
 const RAD = Math.PI / 180, LONG = 80.77, FOV = 22
 const VIEW = { tilt: -28, spin: 48 }

@@ -1,14 +1,14 @@
 // Clicking a project on the homepage turns the homepage into that project's page. Back plays it in reverse.
-import { able, plain, text, sleep, within, scope, dress, entryFrom } from './shared.js?v=35'
+import { able, plain, text, sleep, within, scope, dress, entryFrom } from './shared.js?v=40'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
-const HOME = '/', V = '?v=35', home = $('#main'), hero = $('.hero', home), first = window.startPage, homeTitle = first?.homeTitle || document.title // first: the project page this visit started on
+const HOME = '/', V = '?v=40', home = $('#main'), hero = $('.hero', home), first = window.startPage, homeTitle = first?.homeTitle || document.title // first: the project page this visit started on
 const quick = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, quick ? 0 : ms))
 history.scrollRestoration = 'manual'
 
 // lead: the page's first section. rise: what comes up one after another. late: what appears once the object has landed.
 const PAGES = {
   encoder: { lead: '.intro', rise: '.about>p,.facts>div,.turn', line: '.facts' },
-  macropad: { lead: '.intro', rise: '.about>p,.facts>div,.turn', line: '.facts' },
+  macropad: { lead: '.intro', rise: '.about>p,.facts>div,.turn,.views', line: '.facts' },
   mesh: { shade: false, lead: '.hero', rise: '.intro>p,.facts>div,.ctl,.under', line: '.facts', ink: '#fff', late: '#map' },
   power: { lead: '.intro', rise: '.about>p,.facts>div,.turn', line: '.facts' },
   scholr: { shade: false, lead: '.try', rise: '.about>p,.facts>div,.tools', line: '.facts' },
