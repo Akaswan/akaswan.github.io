@@ -2,12 +2,13 @@
 import * as T from 'three'
 import { loadCard, studio } from '/card3d.js'
 import { PARTS } from './parts.js'
-import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=40'
-import { measure } from '/transitions/place.js?v=40'
+import { small, doubleTap } from '/shared/touch.js?v=41'
+import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=41'
+import { measure } from '/transitions/place.js?v=41'
 
 const RAD = Math.PI / 180, LONG = 80.77, FOV = 22
 const VIEW = { tilt: -28, spin: 48 }
-export const fit = (w, h) => Math.min(w * .47, h * .82) // card length in pixels; page.css sizes the still picture the same way
+export const fit = (w, h) => small.matches ? Math.min(w * .78, h * .8) : Math.min(w * .47, h * .82) // card length in pixels; page.css sizes the still picture the same way
 
 export async function createCard(canvas, { onPick, onTurn, entry, landed: here }) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -38,7 +39,7 @@ export async function createCard(canvas, { onPick, onTurn, entry, landed: here }
     const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t
     if (resetting) { user.slerp(REST, reduced ? 1 : 1 - Math.exp(-7 * dt)); if (user.angleTo(REST) < .002) { user.identity(); resetting = false } }
     step(dt); const e = ease(inAt), px = fit(W, H), m = (a, b) => a + (b - a) * e; shadow.material.opacity = e
-    blend(camera, W, H, e, START, entry, { far: LONG / (2 * Math.tan(FOV / 2 * RAD)) * (H / px), scale: px / LONG, x: W * .73, y: H / 2 })
+    blend(camera, W, H, e, START, entry, { far: LONG / (2 * Math.tan(FOV / 2 * RAD)) * (H / px), scale: px / LONG, x: W * (small.matches ? .5 : .73), y: H / 2 })
     q.copy(user).multiply(qa.setFromAxisAngle(X, m(START.tilt, VIEW.tilt) * RAD)).multiply(qa.setFromAxisAngle(Z, m(START.spin, VIEW.spin) * RAD))
     along.copy(X).applyQuaternion(q); shadow.rotation.z = Math.atan2(along.y, along.x); shadow.scale.x = Math.max(.4, Math.hypot(along.x, along.y)) // the shadow follows the card's long side
     rig.quaternion.copy(q); renderer.render(scene, camera)
@@ -70,10 +71,11 @@ export async function createCard(canvas, { onPick, onTurn, entry, landed: here }
   })
   const up = e => { if (e.pointerId !== down?.id) return; if (!down.moved && e.type === 'pointerup') pick(hitAt(e)); down = null; canvas.classList.remove('dragging') }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
-  canvas.addEventListener('dblclick', () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() })
+  const back = () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() }
+  canvas.addEventListener('dblclick', back); doubleTap(canvas, back)
   canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); turn(k[0] * 15 * RAD, k[1] * 15 * RAD) } })
   new ResizeObserver(resize).observe(canvas)
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw() }).observe(canvas)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw(); else if (small.matches) pick(null) }).observe(canvas)
   resize(); await renderer.compileAsync(scene, camera)
   // Some drivers leave holes where parts should be in the first frames: draw behind the still picture until the big parts show, 8 seconds at most
   const gl = renderer.getContext(), px = new Uint8Array(4), at = new T.Vector3()

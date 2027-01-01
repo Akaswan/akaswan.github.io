@@ -2,7 +2,8 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { PARTS } from './parts.js'
-import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=40'
+import { small, doubleTap } from '/shared/touch.js?v=41'
+import { blend, direct3d, ease, GLIDE } from '/transitions/place.js?v=41'
 
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 const smooth = t => t * t * (3 - 2 * t)
@@ -66,15 +67,11 @@ export async function createBoard(canvas, { onPick, onTurn, entry, landed: here 
   const shadow = new T.Mesh(new T.PlaneGeometry(76, 76), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); shadow.renderOrder = -1; // Far enough back that the board can't turn through it
   scene.add(shadow)
 
-  let W = 1, H = 1, wide = true, target = 0, now = 0, turnRate = .006, resetting = false, picked = null, visible = true, queued = false, last = 0
-  const fit = () => wide ? Math.min(W * .41, H * .71) : Math.min(W * .68, H * .6) // Board width in pixels at zoom 1
-  const near = z => wide || z < 1 ? z : 1 + (z - 1) * .6 // Phones have less room around the board
-  const aim = () => { wide ? camera.setViewOffset(W, H, -W * .225, 0, W, H) : camera.setViewOffset(W, H, 0, -H * .04, W, H); camera.updateProjectionMatrix() }
+  let W = 1, H = 1, target = 0, now = 0, turnRate = .006, resetting = false, picked = null, visible = true, queued = false, last = 0
+  const fit = () => small.matches ? Math.min(W * .68, H * .68) : Math.min(W * .41, H * .71) // Board width in pixels at zoom 1; page.css sizes the still picture the same way
   const resize = () => {
-    W = canvas.clientWidth; H = canvas.clientHeight; wide = true
+    W = canvas.clientWidth; H = canvas.clientHeight
     renderer.setSize(W, H, false); camera.aspect = W / H
-    // Keep the board clear of the text: right of it on wide screens, above it on phones.
-    aim()
     draw()
   }
   const q = new T.Quaternion(), qa = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1)
@@ -100,8 +97,8 @@ export async function createBoard(canvas, { onPick, onTurn, entry, landed: here 
     q.copy(user).multiply(qa.setFromAxisAngle(X, pose.tilt * RAD)).multiply(qa.setFromAxisAngle(Z, pose.spin * RAD)).multiply(qa.setFromAxisAngle(Y, pose.flip * RAD))
     rig.quaternion.copy(q)
     turnRate = 3.2 / fit() // Same feel at any size: dragging one board width turns it about 180 degrees
-    blend(camera, W, H, e, START, entry, { far: 38.1 / near(pose.zoom) / (2 * Math.tan(13 * RAD)) * (H / px), scale: px * near(pose.zoom) / 38.1, x: W * .725, y: H / 2 }, .85 / .88)
-    shadow.position.set(3, -4, -36); shadow.material.opacity = pose.shadow
+    blend(camera, W, H, e, START, entry, { far: 38.1 / pose.zoom / (2 * Math.tan(13 * RAD)) * (H / px), scale: px * pose.zoom / 38.1, x: W * (small.matches ? .5 : .725), /* right of the text, or alone in its own band on phones */ y: H / 2 }, .85 / .88)
+    shadow.position.set(3, -4, -36); shadow.material.opacity = pose.shadow; shadow.scale.setScalar(small.matches ? .7 : 1) // kept inside the smaller canvas
     renderer.render(scene, camera)
     for (let i = 0; i < 3 && checked && !solid(); i++) renderer.render(scene, camera) // the driver dropped some parts: draw this frame again before it's shown
     if (now !== target || resetting || inAt !== inTo) draw(); else last = 0
@@ -130,10 +127,11 @@ export async function createBoard(canvas, { onPick, onTurn, entry, landed: here 
   })
   const up = e => { if (e.pointerId !== down?.id) return; if (!down.moved && e.type === 'pointerup') pick(hitAt(e)); down = null; canvas.classList.remove('dragging') }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
-  canvas.addEventListener('dblclick', () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() })
+  const back = () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() }
+  canvas.addEventListener('dblclick', back); doubleTap(canvas, back)
   canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); turn(k[0] * 15 * RAD, k[1] * 15 * RAD) } })
   new ResizeObserver(resize).observe(canvas)
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw() }).observe(canvas)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw(); else if (small.matches) pick(null) }).observe(canvas)
   resize(); await renderer.compileAsync(scene, camera); queued = false
   // Some drivers leave holes where parts should be in the first frames. Keep drawing behind the still picture until
   // the big parts really show up (a hole is a see-through pixel), or give up waiting after 8 seconds.

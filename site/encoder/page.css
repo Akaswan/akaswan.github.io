@@ -32,3 +32,19 @@
 .sides{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}
 .turn.done svg,.turn.done span{visibility:hidden}.turn.done b{font-size:16px;font-weight:500}
 .turn[hidden]{display:none}
+
+/* phones and tablets: the name, what it is, the live model, then the facts */
+@media screen and (max-width:1079px){
+.intro{--mh:min(92vw,max(320px,78vh));height:auto;min-height:0;max-height:none;container-type:normal;display:grid;grid-template-columns:minmax(0,1fr);padding:32px 0 40px}
+.about{display:contents}.about h1,.about>p,.facts,.views{margin-inline:var(--gut)}
+.about h1{grid-row:1;font-size:clamp(42px,9vw,80px)}.about>p{grid-row:2;margin-top:18px}
+.intro canvas,.still{grid-area:3/1}.intro canvas{position:relative;height:var(--mh)}
+.turn{grid-row:4}.views{grid-row:5}.facts{grid-row:6}
+.still{--b:min(68vw,.68*var(--mh));left:50%;pointer-events:none}
+.turn{position:static;translate:none;padding:0 var(--gut)}.turn svg{width:130px}
+.facts{margin-top:28px}.facts div{grid-template-columns:8em 1fr;padding:10px 0}
+/* stays in sight while the model is; closes when the model scrolls away */
+.part{position:fixed;left:12px;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-width:440px;margin-inline:auto;box-shadow:0 8px 30px #001f4255}
+.real{padding:56px 0}.real .wrap{grid-template-columns:minmax(0,1fr);gap:28px}.real p{margin-top:14px}
+.compare{width:min(100%,640px)}.sides{max-width:640px}
+}

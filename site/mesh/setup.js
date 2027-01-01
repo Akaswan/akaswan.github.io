@@ -1,5 +1,6 @@
 // The page's controls, for the page itself or for a copy of it inside the homepage (then entry says where its picture is)
-import { createMap } from './map3d.js?v=40'
+import { words } from '/shared/touch.js?v=41'
+import { createMap } from './map3d.js?v=41'
 export async function setup(root, entry, landed) { // landed: it starts in its place on the page
 const NS='http://www.w3.org/2000/svg',$=s=>root.querySelector(s),X=x=>x+9,Y=y=>40-y;
 const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
@@ -26,7 +27,7 @@ const D=await fetch('/assets/mesh-data.json').then(r=>r.json());{
   // the known mapping error, marked where it is
   const n=el(map,'g',{fill:'none',stroke:'#fff','stroke-width':.18});
   el(n,'path',{d:'M42 5.2V4.2H61V5.2'});
-  el(map,'text',{x:51.5,y:3.2,'font-size':1.45,fill:'#fff','text-anchor':'middle'},'Mapping error: this hallway is drawn twice');
+  el(map,'text',{class:'note',x:51.5,y:3.2,'font-size':1.45,fill:'#fff','text-anchor':'middle'},'Mapping error: this hallway is drawn twice');
   const gp=el(map,'g',{'pointer-events':'none'}),gn=el(map,'g',{'pointer-events':'none'});
   const mark=(g,k,on)=>{const [x,y]=D.nodes[k];el(g,'circle',{cx:X(x),cy:Y(y),r:1.6,fill:on?'#fff':'#001f42',stroke:'#fff','stroke-width':.28});
     el(g,'text',{x:X(x),y:Y(y)+.68,'font-size':1.9,'text-anchor':'middle',fill:on?'#001f42':'#fff'},k)};
@@ -45,15 +46,16 @@ const D=await fetch('/assets/mesh-data.json').then(r=>r.json());{
   const color=()=>{const v=VIEWS[view];rects.forEach(([r,c])=>paint(r,v.fill(c)));
     const L=$('#legend');L.replaceChildren();const rows=[v.legend.slice(0,view==='route'?2:3),v.legend.slice(view==='route'?2:3)];
     rows.filter(r=>r.length).forEach(row=>{const d=document.createElement('div');row.forEach(([c,t])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.cssText=c?`background:${c}`:'border:2px solid #5a8fce';s.append(i,t);d.append(s)});L.append(d)});
-    if(view==='route'){const d=document.createElement('div');d.style.fontWeight=400;d.textContent='Point at a square for its numbers.';L.append(d)}};
+    if(view==='route'){const d=document.createElement('div');d.style.fontWeight=400;d.textContent=words('Point at a square for its numbers.');L.append(d)}};
   const draw=()=>{gc.replaceChildren();rects=D.cells[node].map(c=>[el(gc,'rect',{x:X(c[0])-.5,y:Y(c[1])-.5,width:1,height:1,rx:.18}),c]);
     gn.replaceChildren();for(const k of 'ABC')mark(gn,k,k===node);color();pick(at(START[node]))};
   const press=(sel,b)=>root.querySelectorAll(sel).forEach(o=>o.setAttribute('aria-pressed',o===b));
   root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{node=b.dataset.node;press('[data-node]',b);draw()});
   root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;press('[data-view]',b);color()});
-  map.addEventListener('pointermove',e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse()),q=[p.x-9,40-p.y],c=at(q);
-    if(c!==cur&&Math.hypot(c[0]-q[0],c[1]-q[1])<2.5)pick(c)});
-  map.addEventListener('pointerleave',()=>{if(document.activeElement!==map)pick(at(START[node]))});
+  const point=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse()),q=[p.x-9,40-p.y],c=at(q);
+    if(c!==cur&&Math.hypot(c[0]-q[0],c[1]-q[1])<(e.pointerType==='touch'?5:2.5))pick(c)};
+  map.addEventListener('pointermove',point);map.addEventListener('click',point); // a tap
+  map.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&document.activeElement!==map)pick(at(START[node]))});
   map.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();
     const s=c=>{const u=c[0]-cur[0],v=c[1]-cur[1],f=u*d[0]+v*d[1],o=Math.abs(u*d[1])+Math.abs(v*d[0]);return f>0&&o<=f*2?f+o*2:1e9};
     const c=D.cells[node].reduce((a,c)=>s(c)<s(a)?c:a);if(s(c)<1e9)pick(c)});

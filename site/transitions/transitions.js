@@ -1,7 +1,8 @@
 // Clicking a project on the homepage turns the homepage into that project's page. Back plays it in reverse.
-import { able, plain, text, sleep, within, scope, dress, entryFrom } from './shared.js?v=40'
+import { small } from '/shared/touch.js?v=41'
+import { able, plain, text, sleep, within, scope, dress, entryFrom } from './shared.js?v=41'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
-const HOME = '/', V = '?v=40', home = $('#main'), hero = $('.hero', home), first = window.startPage, homeTitle = first?.homeTitle || document.title // first: the project page this visit started on
+const HOME = '/', V = '?v=41', home = $('#main'), hero = $('.hero', home), first = window.startPage, homeTitle = first?.homeTitle || document.title // first: the project page this visit started on
 const quick = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, quick ? 0 : ms))
 history.scrollRestoration = 'manual'
 
@@ -33,7 +34,7 @@ const load = p => p.loading ??= (async () => {
   for (const i of $$('img', doc)) i.decoding = 'async' // pictures further down must not hold up the first frames
   $('main', doc).removeAttribute('id'); box.append($('.top', doc), $('main', doc), $('.foot', doc)); $('#details').append(box)
   dress(box)
-  $('.top', box).addEventListener('click', e => { const a = e.target.closest('a[href="/"],a[href^="/#"]'); if (a && plain(e)) { e.preventDefault(); leave(a.getAttribute('href')) } })
+  $('.top', box).addEventListener('click', e => { const a = e.target.closest('a[href="/"],a[href^="/#"]'); if (a && plain(e) && !small.matches) { e.preventDefault(); leave(a.getAttribute('href')) } })
   p.scene = await (await import(`${p.path}setup.js${V}`)).setup(box, entryFrom($(p.lead, box))); p.ready = true
 })().catch(e => { p.loading = null; p.box?.remove(); throw e }) // so the next try starts fresh
 
@@ -126,7 +127,7 @@ for (const p of list) {
   const keep = async () => { if (!able || over === p) return; over = p; await load(p).catch(() => {}); if (over === p && p.ready && !home.inert) p.scene.peek?.(true); while (over === p && !home.inert && p.ready) { await p.scene.warm(() => over === p && !home.inert, 60, 1e3); await new Promise(requestAnimationFrame) } }
   p.link.addEventListener('pointerenter', keep); p.link.addEventListener('focus', () => { if (p.link.matches(':focus-visible')) keep() })
   for (const e of ['pointerleave', 'blur']) p.link.addEventListener(e, () => { if (over === p) over = null; if (!home.inert) p.scene?.peek?.(false) })
-  p.link.addEventListener('click', e => { if (!able || !plain(e) || home.inert) return; e.preventDefault(); visit(p, true) })
+  p.link.addEventListener('click', e => { if (!able || !plain(e) || home.inert || small.matches) return; e.preventDefault(); visit(p, true) })
 }
 // Open a project, first getting it ready if it isn't yet. If that takes too long, load its page normally.
 let wanted = null
@@ -145,7 +146,8 @@ export function follow() {
   const next = byPath(location.pathname), open_ = current && document.title === current.title ? current : null // where we are, or are heading
   if (!next) wanted = null
   if (next === (open_ ?? undefined)) return
-  if (!next) close(); else if (able && (!current || current === next)) visit(next); else location.reload()
+  if (small.matches) location.reload() // the window was narrowed: no transitions in the stacked layout
+  else if (!next) close(); else if (able && (!current || current === next)) visit(next); else location.reload()
 }
 addEventListener('popstate', follow)
 if (first) {

@@ -1,6 +1,6 @@
 // The mesh map in 3D, as in the homepage picture. enter(1) tips it flat, sinks the bars and lands it square for square on the page's own map.
 import * as T from 'three'
-import { blend, ease, outline, GLIDE } from '/transitions/place.js?v=40'
+import { blend, ease, outline, GLIDE } from '/transitions/place.js?v=41'
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), POST = 13
 
 export async function createMap(root, D, entry, landed) {

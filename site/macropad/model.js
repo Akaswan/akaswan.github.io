@@ -4,8 +4,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
-import { blend, ease, GLIDE } from '/transitions/place.js?v=40'
-import { measure } from '/transitions/place.js?v=40'
+import { small, doubleTap } from '/shared/touch.js?v=41'
+import { blend, ease, GLIDE } from '/transitions/place.js?v=41'
+import { measure } from '/transitions/place.js?v=41'
 
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t
 const PARTS = {
@@ -65,7 +66,7 @@ export async function createPad(canvas, { onPick, onTurn, onView, entry, landed:
   const landed = () => { if (inAt === inTo && arrived) { arrived(); arrived = null } }
   const solid = () => true
   let W = 1, H = 1, turned = false, resetting = false, picked = null, visible = true, queued = false, last = 0
-  const pose = { ...VIEWS.whole }, fit = () => Math.min(W * .41, H * .71) // size on screen of 126 mm, a little more than the macropad's length
+  const pose = { ...VIEWS.whole }, fit = () => small.matches ? Math.min(W * .68, H * .68) : Math.min(W * .41, H * .71) // size on screen of 126 mm, a little more than the macropad's length
   let view = 'whole', from = null, viewAt = 1
   // Moves the pieces to match the pose: apart along the macropad's height, and all but the board faded out when it's bare
   const place = () => { for (const [n, g] of Object.entries(layers)) {
@@ -89,7 +90,7 @@ export async function createPad(canvas, { onPick, onTurn, onView, entry, landed:
     const e = ease(inAt), px = fit() * pose.zoom; const tilt = mix(START.tilt, pose.tilt, e), spin = mix(START.spin, pose.spin, e)
     if (resetting) { user.slerp(REST, reduced ? 1 : 1 - Math.exp(-7 * dt)); if (user.angleTo(REST) < .002) { user.identity(); resetting = false } }
     rig.quaternion.copy(q.copy(user).multiply(qa.setFromAxisAngle(X, tilt * RAD)).multiply(qa.setFromAxisAngle(Z, spin * RAD)))
-    blend(camera, W, H, e, START, entry, { far: 126 / (2 * Math.tan(13 * RAD)) * (H / px), scale: px / 126, x: W * (.725 + pose.x), y: H * (.5 + pose.y) }, .86 / .88)
+    blend(camera, W, H, e, START, entry, { far: 126 / (2 * Math.tan(13 * RAD)) * (H / px), scale: px / 126, x: W * (small.matches ? .5 : .725 + pose.x), y: H * (.5 + pose.y) }, .86 / .88)
     renderer.render(scene, camera)
     if (resetting || inAt !== inTo || viewAt < 1) draw(); else last = 0
     landed()
@@ -116,10 +117,11 @@ export async function createPad(canvas, { onPick, onTurn, onView, entry, landed:
   })
   const up = e => { if (e.pointerId !== down?.id) return; if (!down.moved && e.type === 'pointerup') pick(hitAt(e)); down = null; canvas.classList.remove('dragging') }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
-  canvas.addEventListener('dblclick', () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() })
+  const back = () => { pick(null); turned = false; onTurn?.(false); resetting = true; draw() }
+  canvas.addEventListener('dblclick', back); doubleTap(canvas, back)
   canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); turn(k[0] * 15 * RAD, k[1] * 15 * RAD) } })
   new ResizeObserver(resize).observe(canvas)
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw() }).observe(canvas)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) draw(); else if (small.matches) pick(null) }).observe(canvas)
   resize(); await renderer.compileAsync(scene, camera)
   // some drivers skip pieces in the first frames, so draw for a moment behind the still picture before showing it
   await new Promise(ok => { const t0 = performance.now(), warm = () => { draw(); performance.now() - t0 < 700 ? requestAnimationFrame(warm) : ok() }; warm() })

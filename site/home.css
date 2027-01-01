@@ -41,3 +41,26 @@
 .contact .acts{flex-wrap:nowrap}.contact .btn{font-size:clamp(16px,1.25vw,20px);padding:.9em 1.3em;white-space:nowrap}
 .mail{display:inline-block;margin-bottom:min(3vh,30px);font-size:clamp(24px,2vw,36px);font-weight:650;text-underline-offset:6px;text-decoration-thickness:3px}
 .mail:hover{text-decoration-thickness:6px}
+
+/* phones and tablets: words, photo, projects, one under the other */
+@media screen and (max-width:1079px){
+.hero{height:auto;min-height:0}
+.hero-copy,.me{position:static;transform:none}
+.hero-copy{padding:36px var(--gut) 0}
+.hero h1{font-size:clamp(38px,9.6vw,84px)}
+.hero-copy .want{margin-top:24px}.hero-copy p{margin-top:14px}.hero-copy .acts{margin-top:26px;flex-wrap:wrap}
+.hero{display:flex;flex-direction:column}.hero-copy{order:1}.index{order:3}
+.me{order:2;width:auto;height:auto;margin:36px var(--gut) 40px;max-width:560px;opacity:1!important}.me>img{height:auto}
+.peek{display:none}
+.index{position:static;height:auto;grid-template-columns:1fr;padding:8px 0}
+.index a{padding:16px var(--gut);font-size:16px;white-space:normal}.index a+a{border-top:1px solid #ffffff40}
+.index b{font-size:26px}
+.last{height:auto;min-height:0;display:block}
+.work{display:block;padding:56px 0 24px}.work .wrap{display:block}
+.work h2{font-size:var(--h);margin-bottom:28px}
+.work article{grid-template-columns:1fr;gap:8px;padding:20px 0 28px;font-size:17px;line-height:1.5}
+.work h3{font-size:26px}
+.contact{padding:56px 0}.contact .wrap{grid-template-columns:1fr;gap:28px}
+.contact h2{font-size:clamp(34px,7.6vw,64px)}.contact .acts{flex-wrap:wrap}
+.mail{font-size:clamp(20px,5.6vw,30px);margin-bottom:24px}
+}

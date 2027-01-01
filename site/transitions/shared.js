@@ -1,7 +1,7 @@
 // Used by the homepage and by a project page opened on its own
 const net = navigator.connection
-// A mouse, a usable connection, and a browser that can keep the pages' styles apart. Everyone else gets normal links.
-export const able = 'CSSScopeRule' in window && matchMedia('(hover:hover) and (pointer:fine)').matches && !net?.saveData && !/2g/.test(net?.effectiveType || '')
+// A mouse, room for the side-by-side layout, a usable connection, and a browser that can keep the pages' styles apart. Everyone else gets normal links.
+export const able = 'CSSScopeRule' in window && matchMedia('(hover:hover) and (pointer:fine)').matches && matchMedia('(min-width:1080px)').matches && !net?.saveData && !/2g/.test(net?.effectiveType || '')
 export const plain = e => !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 export const text = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.text() }
 export const sleep = ms => new Promise(r => setTimeout(r, ms))

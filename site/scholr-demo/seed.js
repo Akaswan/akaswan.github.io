@@ -1,3 +1,5 @@
+// Opened on its own on a phone, the app is laid out 680px wide and shrunk to fit: its toolbar needs that much
+if (self === top && location.pathname.startsWith('/scholr-demo/') && screen.width < 680) document.querySelector('meta[name=viewport]').content = 'width=680'
 // This is a demo inside a portfolio: never ask the visitor for notification permission
 if ('Notification' in window) Notification.requestPermission = async () => 'denied'
 // Scholr scrolls to the current time. At night that shows an empty grid, so the demo opens on the morning instead.

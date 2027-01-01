@@ -43,3 +43,22 @@
 .scan{position:relative;background:var(--navy)}
 .scan img{width:100%;height:min(82vh,56vw);object-fit:cover}
 .scan p{position:absolute;left:0;bottom:0;background:var(--navy);color:#fff;font-weight:600;padding:14px 26px 14px var(--gut)}
+
+/* phones and tablets: words, then the map edge to edge, then the guide */
+@media screen and (max-width:1079px){
+.hero .wrap{grid-template-columns:minmax(0,1fr);gap:32px;padding-bottom:28px}
+.hero h1{font-size:clamp(42px,9vw,80px)}
+.intro{padding-top:4px}.intro>p{font-size:inherit}.facts{margin-top:24px}.facts div{padding:10px 0}
+.ctl{flex-wrap:wrap;gap:10px 28px}.nodes button{width:44px;height:44px}
+.views{flex-wrap:wrap;gap:0 20px}.views button{padding:11px 0 7px}
+#map{width:calc(100% + 2*var(--gut));max-width:none;max-height:none;margin:14px calc(-1*var(--gut));touch-action:pan-y}
+.under{grid-template-columns:minmax(0,1fr);min-height:150px;align-content:start}
+#legend div{flex-wrap:wrap;gap:4px 16px}#say{text-align:left}
+.guide{padding:56px 0}.guide .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+.scan img{height:auto}.scan p{position:static;padding-right:var(--gut)}
+}
+@media (pointer:coarse){#map{outline:none}}
+@media screen and (max-width:559px){
+.doc li{grid-template-columns:1.6em 1fr}.doc li span{grid-column:2}
+#map .note{font-size:2.3px;text-anchor:end;transform:translate(16px,0)}
+}
